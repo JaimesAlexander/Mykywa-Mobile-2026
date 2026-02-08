@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:mykywa_mobile/firebase_options.dart';
 import 'package:mykywa_mobile/features/auth/login_screen.dart';
+import 'package:mykywa_mobile/features/home/home_screen.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
@@ -42,7 +43,7 @@ class AuthWrapper extends StatelessWidget {
         }
         if (snapshot.hasData) {
           // User is logged in
-          return const MyHomePage(title: 'Mykywa Mobile');
+          return const HomeScreen();
         }
         // User is not logged in
         return const LoginScreen();

@@ -11,6 +11,24 @@
             ]
         }
     ],
+    "firestore": {
+        "rules": "firestore.rules",
+        "indexes": "firestore.indexes.json"
+    },
+    "storage": {
+        "rules": "storage.rules"
+    },
+    "hosting": {
+        "public": "build/web",
+        "ignore": [
+            "firebase.json",
+            "**/.*",
+            "**/node_modules/**"
+        ]
+    },
+    "database": {
+        "rules": "database.rules.json"
+    },
     "flutter": {
         "platforms": {
             "android": {

@@ -8,14 +8,36 @@ const ai = genkit({
 });
 
 // Define a simple flow
-export const menuSuggestionFlow = ai.defineFlow(
+// Define smartScheduleAssistant flow
+export const smartScheduleAssistant = ai.defineFlow(
     {
-        name: "menuSuggestionFlow",
-        inputSchema: z.string(),
-        outputSchema: z.string(),
+        name: "smartScheduleAssistant",
+        inputSchema: z.object({
+            query: z.string(),
+            userContext: z.string().optional(),
+        }),
+        outputSchema: z.object({
+            answer: z.string(),
+        }),
     },
-    async (subject) => {
-        const { text } = await ai.generate(`Suggest a menu item for a restaurant that serves ${subject}.`);
-        return text;
+    async (input) => {
+        const { query, userContext } = input;
+
+        const systemPrompt = `
+You are the intelligent assistant for Mykywa Mobile, a scheduling app for yoga and fitness classes.
+Your role is to help users find classes, check their bookings, and manage their schedule.
+Be friendly, concise, and helpful.
+
+User Context:
+${userContext || "No context provided."}
+`;
+
+        const { text } = await ai.generate({
+            prompt: `User Query: ${query}`,
+            system: systemPrompt,
+        });
+
+        return { answer: text };
     }
 );
+
