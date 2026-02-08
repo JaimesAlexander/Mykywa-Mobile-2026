@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:mykywa_mobile/features/schedule/schedule_screen.dart';
-import 'package:mykywa_mobile/features/ai/ai_screen.dart';
-import 'package:mykywa_mobile/services/auth_service.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:mykywa_mobile/features/community/community_screen.dart';
+import 'package:mykywa_mobile/features/crops/crop_screen.dart';
+import 'package:mykywa_mobile/features/marketplace/marketplace_screen.dart';
+import 'package:mykywa_mobile/features/profile/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,9 +16,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
   static const List<Widget> _widgetOptions = <Widget>[
-    ScheduleScreen(),
-    AiScreen(),
-    Center(child: Text('Profile (Coming Soon)')),
+    CommunityScreen(),
+    CropScreen(),
+    MarketplaceScreen(),
+    ProfileScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -27,56 +30,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = AuthService().currentUser;
-    
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mykywa Mobile'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => AuthService().signOut(),
-          ),
-        ],
+      body: Center(
+        child: _widgetOptions.elementAt(_selectedIndex),
       ),
-      body: _widgetOptions.elementAt(_selectedIndex),
-      bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today),
-            label: 'Schedule',
+      bottomNavigationBar: NavigationBar(
+        onDestinationSelected: _onItemTapped,
+        selectedIndex: _selectedIndex,
+        indicatorColor: const Color(0xFF81C784), // Light Green
+        destinations: const <Widget>[
+          NavigationDestination(
+            selectedIcon: Icon(Icons.public),
+            icon: Icon(Icons.public_outlined),
+            label: 'Community',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.smart_toy),
-            label: 'Assistant',
+          NavigationDestination(
+            selectedIcon: Icon(Icons.grass),
+            icon: Icon(Icons.grass_outlined),
+            label: 'Crops',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
+          NavigationDestination(
+            selectedIcon: Icon(Icons.store),
+            icon: Icon(Icons.store_outlined),
+            label: 'Shop',
+          ),
+          NavigationDestination(
+            selectedIcon: Icon(Icons.person),
+            icon: Icon(Icons.person_outline),
             label: 'Profile',
           ),
         ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: Theme.of(context).colorScheme.primary,
-        onTap: _onItemTapped,
-      ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            UserAccountsDrawerHeader(
-              accountName: Text(user?.displayName ?? 'User'),
-              accountEmail: Text(user?.email ?? ''),
-              currentAccountPicture: CircleAvatar(
-                backgroundImage: user?.photoURL != null 
-                    ? NetworkImage(user!.photoURL!) 
-                    : null,
-                child: user?.photoURL == null 
-                    ? Text((user?.displayName ?? 'U')[0]) 
-                    : null,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

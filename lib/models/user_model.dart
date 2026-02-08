@@ -4,8 +4,8 @@ import 'package:json_annotation/json_annotation.dart';
 part 'user_model.g.dart';
 
 enum UserRole {
-  student,
-  instructor,
+  farmer,
+  expert,
   admin,
 }
 
@@ -16,6 +16,7 @@ class UserModel {
   final String displayName;
   final String? photoURL;
   final UserRole role;
+  final double walletBalance;
   
   @JsonKey(fromJson: _timestampFromJson, toJson: _timestampToJson)
   final DateTime? createdAt;
@@ -28,7 +29,8 @@ class UserModel {
     required this.email,
     required this.displayName,
     this.photoURL,
-    this.role = UserRole.student,
+    this.role = UserRole.farmer,
+    this.walletBalance = 0.0,
     this.createdAt,
     this.lastLogin,
   });
