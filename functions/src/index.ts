@@ -1,4 +1,4 @@
-import { fn } from "@genkit-ai/firebase/functions";
+
 import { genkit, z } from "genkit";
 import { googleAI } from "@genkit-ai/googleai";
 
