@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "282001994190",
+    "project_id": "mykywa-mobile",
+    "storage_bucket": "mykywa-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:282001994190:android:3ecc49b4d0098cf4e23b9f",
+        "android_client_info": {
+          "package_name": "com.mykywa.mykywa_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACmh5AgGX--bMoX8P0YN31VYZpwH7wxOY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
