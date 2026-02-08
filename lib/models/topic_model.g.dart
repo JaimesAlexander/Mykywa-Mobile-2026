@@ -10,6 +10,7 @@ TopicModel _$TopicModelFromJson(Map<String, dynamic> json) => TopicModel(
   id: json['id'] as String,
   name: json['name'] as String,
   iconUrl: json['iconUrl'] as String?,
+  cropId: json['cropId'] as String,
 );
 
 Map<String, dynamic> _$TopicModelToJson(TopicModel instance) =>
@@ -17,4 +18,5 @@ Map<String, dynamic> _$TopicModelToJson(TopicModel instance) =>
       'id': instance.id,
       'name': instance.name,
       'iconUrl': instance.iconUrl,
+      'cropId': instance.cropId,
     };

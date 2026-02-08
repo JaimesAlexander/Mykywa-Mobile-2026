@@ -9,6 +9,7 @@ class PostModel {
   final String authorId;
   final String content;
   final String? imageUrl;
+  final String? videoUrl; // Added for video posts
   final String? topicId;
   final int likes;
   
@@ -20,6 +21,7 @@ class PostModel {
     required this.authorId,
     required this.content,
     this.imageUrl,
+    this.videoUrl,
     this.topicId,
     this.likes = 0,
     required this.createdAt,

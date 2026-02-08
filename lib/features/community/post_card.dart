@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mykywa_mobile/models/post_model.dart';
-import 'package:mykywa_mobile/repositories/post_repository.dart';
+import 'package:mykywa_mobile/theme/mykywa_theme.dart';
+import 'package:mykywa_mobile/widgets/hashtag_text.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
+/// Post Card Widget (matching MYKYWA Muro design)
 class PostCard extends StatelessWidget {
   final PostModel post;
 
@@ -12,100 +14,116 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header: Author & Time
-            Row(
+      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 1),
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Author Header
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
               children: [
-                const CircleAvatar(
-                  // TODO: Use author's photoURL
-                  child: Icon(Icons.person),
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: MykywaColors.lightGrey,
+                  child: const Icon(Icons.person, color: Colors.grey),
                 ),
                 const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Farmer User', // TODO: Fetch author name
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      timeago.format(post.createdAt),
-                      style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Usuario', // TODO: Fetch author name
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        timeago.format(post.createdAt, locale: 'es'),
+                        style: GoogleFonts.inter(fontSize: 12, color: MykywaColors.greyText),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.more_horiz, color: MykywaColors.greyText),
+                  onPressed: () {},
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            
-            // Content
-            Text(
-              post.content,
-              style: GoogleFonts.inter(fontSize: 14),
-            ),
-            if (post.imageUrl != null) ...[
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(post.imageUrl!, fit: BoxFit.cover),
-              ),
-            ],
+          ),
 
-            const SizedBox(height: 12),
-            
-            // Actions
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+          // Hashtags (Topic)
+          if (post.topicId != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: HashtagText(hashtags: ['Cultivo', 'Nutricion']),
+            ),
+
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              post.content,
+              style: GoogleFonts.inter(fontSize: 14, height: 1.5),
+            ),
+          ),
+
+          // Image
+          if (post.imageUrl != null)
+            Container(
+              constraints: const BoxConstraints(maxHeight: 300),
+              width: double.infinity,
+              child: Image.network(
+                post.imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 200,
+                  color: MykywaColors.lightGrey,
+                  child: const Icon(Icons.broken_image, size: 50),
+                ),
+              ),
+            ),
+
+          // Interaction Row
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
               children: [
-                _ActionButton(
-                  icon: Icons.thumb_up_outlined,
-                  label: '${post.likes}',
-                  onTap: () => PostRepository().likePost(post.id),
-                ),
-                _ActionButton(
-                  icon: Icons.comment_outlined,
-                  label: 'Comment',
-                  onTap: () {},
-                ),
-                _ActionButton(
-                  icon: Icons.share_outlined,
-                  label: 'Share',
-                  onTap: () {},
-                ),
+                _InteractionButton(icon: Icons.thumb_up_outlined, count: post.likes),
+                const SizedBox(width: 24),
+                _InteractionButton(icon: Icons.photo_library_outlined, count: 10),
+                const SizedBox(width: 24),
+                _InteractionButton(icon: Icons.chat_bubble_outline, count: 6),
               ],
             ),
-          ],
-        ),
+          ),
+
+          const Divider(height: 1),
+        ],
       ),
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
+class _InteractionButton extends StatelessWidget {
   final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  final int count;
 
-  const _ActionButton({required this.icon, required this.label, required this.onTap});
+  const _InteractionButton({required this.icon, required this.count});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Colors.grey[700]),
-          const SizedBox(width: 4),
-          Text(label, style: GoogleFonts.inter(color: Colors.grey[700])),
-        ],
-      ),
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: MykywaColors.greyText),
+        const SizedBox(width: 4),
+        Text(
+          count.toString(),
+          style: GoogleFonts.inter(fontSize: 12, color: MykywaColors.greyText),
+        ),
+      ],
     );
   }
 }

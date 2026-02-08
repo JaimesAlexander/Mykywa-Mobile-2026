@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
+import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -10,50 +11,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _isLoading = false;
-  bool _isLogin = true;
-
-  Future<void> _submit() async {
-    setState(() => _isLoading = true);
-    try {
-      if (_isLogin) {
-        await AuthService().signInWithEmail(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-        );
-      } else {
-        await AuthService().registerWithEmail(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _googleSignIn() async {
-    setState(() => _isLoading = true);
-    try {
-      await AuthService().signInWithGoogle();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
+  bool _obscurePassword = true;
+  String _selectedLanguage = 'Español';
 
   @override
   Widget build(BuildContext context) {
@@ -61,125 +23,145 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Stack(
         children: [
           // Background Image
-          Container(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('Assets/Mykywa Mobile/login.png'),
-                fit: BoxFit.cover,
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    MykywaColors.primaryYellow.withOpacity(0.3),
+                    Colors.white,
+                  ],
+                ),
               ),
             ),
           ),
-          // Gradient Overlay
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withOpacity(0.3),
-                  Colors.black.withOpacity(0.7),
-                ],
-              ),
-            ),
-          ),
+
           // Content
-          Center(
+          SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 32),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo or Title
+                  const SizedBox(height: 48),
+
+                  // Logo
+                  Icon(
+                    Icons.local_fire_department,
+                    size: 80,
+                    color: MykywaColors.primaryYellow,
+                  ),
                   Text(
                     'MYKYWA',
                     style: GoogleFonts.poppins(
-                      fontSize: 48,
+                      fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 2.0,
+                      color: MykywaColors.primaryYellow,
                     ),
                   ),
-                  Text(
-                    _isLogin ? 'Welcome Back' : 'Join the Community',
-                    style: GoogleFonts.inter(
-                      fontSize: 18,
-                      color: Colors.white70,
-                    ),
-                  ),
+
                   const SizedBox(height: 48),
 
-                  // Form Fields
-                  _buildTextField(_emailController, 'Email', Icons.email_outlined),
-                  const SizedBox(height: 16),
-                  _buildTextField(_passwordController, 'Password', Icons.lock_outline, isObscure: true),
-                  
-                  const SizedBox(height: 32),
+                  // Language Selector
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _LanguageButton(
+                        label: 'English',
+                        isSelected: _selectedLanguage == 'English',
+                        onTap: () => setState(() => _selectedLanguage = 'English'),
+                      ),
+                      const Text(' * ', style: TextStyle(color: Colors.grey)),
+                      _LanguageButton(
+                        label: 'Español',
+                        isSelected: _selectedLanguage == 'Español',
+                        onTap: () => setState(() => _selectedLanguage = 'Español'),
+                      ),
+                    ],
+                  ),
 
-                  // Action Button
+                  const SizedBox(height: 48),
+
+                  // Email Field
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'Email',
+                      prefixIcon: const Icon(Icons.person_outline),
+                      border: const UnderlineInputBorder(),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: MykywaColors.primaryYellow, width: 2),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Password Field
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: _obscurePassword,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      ),
+                      border: const UnderlineInputBorder(),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: MykywaColors.primaryYellow, width: 2),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 48),
+
+                  // Login Button
                   SizedBox(
                     width: double.infinity,
-                    height: 56,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _submit,
+                      onPressed: _isLoading ? null : _login,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4CAF50), // Agriculture Green
+                        backgroundColor: Colors.grey[600],
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        elevation: 5,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                       ),
                       child: _isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : Text(
-                              _isLogin ? 'Sign In' : 'Sign Up',
-                              style: GoogleFonts.poppins(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                          : Text('Entrar', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w500)),
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
-                  // Google Sign In
-                  OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _googleSignIn,
-                    icon: Image.asset('Assets/Mykywa Mobile/login.png', height: 24, width: 24), // TODO: Use actual Google icon if available
-                    label: Text(
-                      'Continue with Google',
-                      style: GoogleFonts.inter(color: Colors.white),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.white54),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Toggle Login/Signup
+                  // Forgot Password
                   TextButton(
-                    onPressed: () => setState(() => _isLogin = !_isLogin),
-                    child: RichText(
-                      text: TextSpan(
-                        text: _isLogin ? "Don't have an account? " : "Already have an account? ",
-                        style: GoogleFonts.inter(color: Colors.white70),
-                        children: [
-                          TextSpan(
-                            text: _isLogin ? 'Sign Up' : 'Sign In',
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF81C784),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                    onPressed: () {},
+                    child: Text(
+                      '¿Olvidaste la contraseña?',
+                      style: GoogleFonts.inter(color: MykywaColors.greyText),
                     ),
+                  ),
+
+                  const SizedBox(height: 48),
+
+                  // Register Link
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('¿No tienes una cuenta? ', style: GoogleFonts.inter(color: MykywaColors.greyText)),
+                      GestureDetector(
+                        onTap: () {},
+                        child: Text(
+                          'Regístrate aquí',
+                          style: GoogleFonts.inter(color: MykywaColors.primaryYellow, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -190,23 +172,41 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildTextField(TextEditingController controller, String label, IconData icon, {bool isObscure = false}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: isObscure,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
-          prefixIcon: Icon(icon, color: Colors.white70),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+  Future<void> _login() async {
+    setState(() => _isLoading = true);
+    try {
+      await AuthService().signInWithEmailAndPassword(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+}
+
+class _LanguageButton extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _LanguageButton({required this.label, required this.isSelected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Text(
+        label,
+        style: GoogleFonts.inter(
+          color: isSelected ? MykywaColors.darkText : MykywaColors.greyText,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
         ),
       ),
     );

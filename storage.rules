@@ -1,25 +1,55 @@
 rules_version = '2';
-
 service firebase.storage {
   match /b/{bucket}/o {
+
     // Helper functions
     function isAuthenticated() {
       return request.auth != null;
     }
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
+    
+    function isImageFile() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    function isVideoFile() {
+      return request.resource.contentType.matches('video/.*');
+    }
+    
+    function isUnder5MB() {
+      return request.resource.size < 5 * 1024 * 1024;
+    }
+    
+    function isUnder50MB() {
+      return request.resource.size < 50 * 1024 * 1024;
     }
 
-    // User Avatars
-    match /avatars/{userId}.jpg {
+    // User profile images
+    match /users/{userId}/profile/{fileName} {
       allow read: if true;
-      allow write: if isOwner(userId) && request.resource.size < 5 * 1024 * 1024; // 5MB limit
+      allow write: if isAuthenticated() && request.auth.uid == userId && isImageFile() && isUnder5MB();
     }
 
-    // Class Images
-    match /class_images/{imageId} {
+    // Post media (images and videos)
+    match /posts/{postId}/{fileName} {
       allow read: if true;
-      allow write: if isAuthenticated(); // Allow verified instructors/admins to upload
+      allow write: if isAuthenticated() && (isImageFile() && isUnder5MB() || isVideoFile() && isUnder50MB());
+    }
+
+    // Product images
+    match /products/{productId}/{fileName} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isImageFile() && isUnder5MB();
+    }
+
+    // Crop/Topic images (Admin only - no client writes)
+    match /crops/{cropId}/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    match /pests/{pestId}/{fileName} {
+      allow read: if true;
+      allow write: if false;
     }
   }
 }

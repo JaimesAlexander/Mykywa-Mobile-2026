@@ -4,13 +4,17 @@ import 'package:mykywa_mobile/firebase_options.dart';
 import 'package:mykywa_mobile/features/auth/login_screen.dart';
 import 'package:mykywa_mobile/features/home/home_screen.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
+import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  // Configure Spanish locale for timeago
+  timeago.setLocaleMessages('es', timeago.EsMessages());
   runApp(const MyApp());
 }
 
@@ -20,11 +24,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mykywa Mobile',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      title: 'MYKYWA',
+      debugShowCheckedModeBanner: false,
+      theme: mykywaTheme(),
       home: const AuthWrapper(),
     );
   }
