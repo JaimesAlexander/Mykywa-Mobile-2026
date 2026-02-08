@@ -1,7 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
-import 'firebase_options.dart';
+import 'package:mykywa_mobile/firebase_options.dart';
+import 'package:mykywa_mobile/features/auth/login_screen.dart';
+import 'package:mykywa_mobile/services/auth_service.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +24,29 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Mykywa Mobile - Genkit Test'),
+      home: const AuthWrapper(),
+    );
+  }
+}
+
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: AuthService().authStateChanges,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        if (snapshot.hasData) {
+          // User is logged in
+          return const MyHomePage(title: 'Mykywa Mobile');
+        }
+        // User is not logged in
+        return const LoginScreen();
+      },
     );
   }
 }
@@ -37,29 +61,27 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  String _response = 'No response yet';
-  final TextEditingController _controller = TextEditingController();
+  final TextEditingController _promptController = TextEditingController();
+  String _response = "Ask Genkit something...";
   bool _isLoading = false;
 
   Future<void> _callGenkit() async {
-    if (_controller.text.isEmpty) return;
-
     setState(() {
       _isLoading = true;
-      _response = 'Calling Genkit...';
+      _response = "Thinking...";
     });
 
     try {
       final result = await FirebaseFunctions.instance
           .httpsCallable('menuSuggestionFlow')
-          .call(_controller.text);
-
+          .call<String>(_promptController.text); 
+      
       setState(() {
-        _response = result.data.toString();
+        _response = result.data;
       });
     } catch (e) {
       setState(() {
-        _response = 'Error: $e';
+        _response = "Error: $e";
       });
     } finally {
       setState(() {
@@ -74,6 +96,12 @@ class _MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => AuthService().signOut(),
+          ),
+        ],
       ),
       body: Center(
         child: Padding(
@@ -81,29 +109,31 @@ class _MyHomePageState extends State<MyHomePage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
+               const Text(
+                'Genkit AI Test:',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 20),
               TextField(
-                controller: _controller,
+                controller: _promptController,
                 decoration: const InputDecoration(
-                  labelText: 'Enter a food item (e.g., "Burger")',
                   border: OutlineInputBorder(),
+                  labelText: 'Enter a food item',
                 ),
               ),
               const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _callGenkit,
-                child: _isLoading
-                    ? const CircularProgressIndicator()
-                    : const Text('Ask Genkit'),
-              ),
+              if (_isLoading)
+                const CircularProgressIndicator()
+              else
+                ElevatedButton(
+                  onPressed: _callGenkit,
+                  child: const Text('Ask Genkit'),
+                ),
               const SizedBox(height: 20),
-              const Text(
-                'Genkit Response:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
               Text(
                 _response,
                 textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
             ],
           ),
