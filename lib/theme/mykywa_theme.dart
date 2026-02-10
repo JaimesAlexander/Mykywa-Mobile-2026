@@ -21,7 +21,7 @@ ThemeData mykywaTheme() {
       primary: MykywaColors.primaryYellow,
       secondary: MykywaColors.accentYellow,
       surface: MykywaColors.white,
-      background: MykywaColors.white,
+
     ),
     scaffoldBackgroundColor: MykywaColors.white,
     
@@ -105,18 +105,17 @@ ThemeData mykywaTheme() {
     ),
     
     // Card Theme
-    cardTheme: CardTheme(
+    cardTheme: const CardThemeData(
       color: MykywaColors.white,
       elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     ),
     
     // Navigation Bar Theme
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: MykywaColors.white,
       indicatorColor: MykywaColors.lightYellow,
-      labelTextStyle: MaterialStateProperty.all(
+      labelTextStyle: WidgetStateProperty.all(
         GoogleFonts.inter(fontSize: 10),
       ),
     ),

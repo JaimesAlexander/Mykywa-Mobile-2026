@@ -175,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
     setState(() => _isLoading = true);
     try {
-      await AuthService().signInWithEmailAndPassword(
+      await AuthService().signInWithEmail(
         _emailController.text.trim(),
         _passwordController.text,
       );

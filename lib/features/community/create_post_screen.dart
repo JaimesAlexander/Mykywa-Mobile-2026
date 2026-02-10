@@ -129,7 +129,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         createdAt: DateTime.now(),
       );
 
-      await PostRepository().createPost(post);
+      await PostRepository().addPost(post);
 
       if (mounted) {
         Navigator.pop(context);

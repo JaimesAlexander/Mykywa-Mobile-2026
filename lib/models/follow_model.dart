@@ -22,6 +22,13 @@ class FollowModel {
   factory FollowModel.fromJson(Map<String, dynamic> json) => _$FollowModelFromJson(json);
   Map<String, dynamic> toJson() => _$FollowModelToJson(this);
 
-  static DateTime? _timestampFromJson(dynamic ts) => ts is Timestamp ? ts.toDate() : (ts is String ? DateTime.parse(ts) : null);
+  static DateTime _timestampFromJson(dynamic ts) {
+    if (ts is Timestamp) {
+      return ts.toDate();
+    } else if (ts is String) {
+      return DateTime.parse(ts);
+    }
+    return DateTime.now();
+  }
   static dynamic _timestampToJson(DateTime? d) => d == null ? null : Timestamp.fromDate(d);
 }

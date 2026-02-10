@@ -30,13 +30,13 @@ class PostModel {
   factory PostModel.fromJson(Map<String, dynamic> json) => _$PostModelFromJson(json);
   Map<String, dynamic> toJson() => _$PostModelToJson(this);
 
-  static DateTime? _timestampFromJson(dynamic timestamp) {
+  static DateTime _timestampFromJson(dynamic timestamp) {
     if (timestamp is Timestamp) {
       return timestamp.toDate();
     } else if (timestamp is String) {
       return DateTime.parse(timestamp);
     }
-    return null;
+    return DateTime.now();
   }
 
   static dynamic _timestampToJson(DateTime? date) {
