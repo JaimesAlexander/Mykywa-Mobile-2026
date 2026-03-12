@@ -3,8 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
 import 'package:mykywa_mobile/repositories/user_repository.dart';
 import 'package:mykywa_mobile/features/wallet/wallet_screen.dart';
-import 'package:mykywa_mobile/features/consultation/my_consultations_screen.dart';
-import 'package:mykywa_mobile/features/consultation/expert_list_screen.dart';
+import 'package:mykywa_mobile/features/notifications/notifications_screen.dart' as mykywa_notifications;
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:mykywa_mobile/widgets/hex_avatar.dart';
 
@@ -17,11 +16,17 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  Future<double>? _walletBalanceFuture;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    // Cache the wallet balance future so it doesn't re-fire on every build.
+    final user = AuthService().currentUser;
+    if (user != null) {
+      _walletBalanceFuture = UserRepository().getWalletBalance(user.uid);
+    }
   }
 
   @override
@@ -38,132 +43,126 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       appBar: AppBar(
         title: Text(user?.displayName ?? 'Perfil'),
         actions: [
-          Stack(
-            children: [
-              IconButton(icon: const Icon(Icons.chat_bubble_outline), onPressed: () {}),
-              Positioned(
-                right: 8, top: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Text('14', style: GoogleFonts.inter(fontSize: 10, color: MykywaColors.primaryYellow)),
-                ),
-              ),
-            ],
-          ),
-          Stack(
-            children: [
-              IconButton(icon: const Icon(Icons.notifications_outlined), onPressed: () {}),
-              Positioned(
-                right: 8, top: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Text('14', style: GoogleFonts.inter(fontSize: 10, color: MykywaColors.primaryYellow)),
-                ),
-              ),
-            ],
+          IconButton(icon: const Icon(Icons.chat_bubble_outline), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined), 
+            onPressed: () {
+              Navigator.push(
+                context, 
+                MaterialPageRoute(builder: (context) => const mykywa_notifications.NotificationsScreen()),
+              );
+            },
           ),
           IconButton(icon: const Icon(Icons.more_vert), onPressed: () => _showProfileMenu(context)),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 16),
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  const SizedBox(height: 16),
 
-            // Hexagonal Avatar
-            HexAvatar(
-              imageUrl: user?.photoURL,
-              size: 100,
-              placeholder: const Icon(Icons.person, size: 50, color: Colors.grey),
-            ),
+                  // Hexagonal Avatar
+                  HexAvatar(
+                    imageUrl: user?.photoURL,
+                    size: 100,
+                    placeholder: const Icon(Icons.person, size: 50, color: Colors.grey),
+                  ),
 
-            const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-            // Name & Role
-            Text(
-              user?.displayName ?? 'Usuario',
-              style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w600),
-            ),
-            Text(
-              'Agricultor (actividad principal)',
-              style: GoogleFonts.inter(color: MykywaColors.primaryYellow, fontSize: 14),
-            ),
+                  // Name & Role
+                  Text(
+                    user?.displayName ?? 'Usuario',
+                    style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    'Agricultor (actividad principal)',
+                    style: GoogleFonts.inter(color: MykywaColors.primaryYellow, fontSize: 14),
+                  ),
 
-            const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-            // Stats Row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _StatItem(icon: Icons.people_outline, label: 'Amigos', value: '1.3 K'),
-                const SizedBox(width: 32),
-                _StatItem(icon: Icons.visibility_outlined, label: 'Como me ven', value: ''),
-              ],
-            ),
+                  // Stats Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _StatItem(icon: Icons.people_outline, label: 'Amigos', value: '1.3 K'),
+                      const SizedBox(width: 32),
+                      _StatItem(icon: Icons.visibility_outlined, label: 'Como me ven', value: ''),
+                    ],
+                  ),
 
-            const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-            // Wallet Card
-            if (user != null)
-              FutureBuilder<double>(
-                future: UserRepository().getWalletBalance(user.uid),
-                builder: (context, snapshot) {
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 24),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [MykywaColors.primaryYellow, Color(0xFFFFD54F)],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: InkWell(
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.account_balance_wallet, color: Colors.white, size: 28),
-                          const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Billetera', style: GoogleFonts.inter(color: Colors.white70, fontSize: 12)),
-                              Text(
-                                '\$${(snapshot.data ?? 0).toStringAsFixed(0)} COP',
-                                style: GoogleFonts.poppins(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                              ),
-                            ],
+                  // Wallet Card
+                  if (_walletBalanceFuture != null)
+                    FutureBuilder<double>(
+                      future: _walletBalanceFuture,
+                      builder: (context, snapshot) {
+                        return Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 24),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [MykywaColors.primaryYellow, Color(0xFFFFD54F)],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          const Spacer(),
-                          const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                        ],
-                      ),
+                          child: InkWell(
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.account_balance_wallet, color: Colors.white, size: 28),
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Billetera', style: GoogleFonts.inter(color: Colors.white70, fontSize: 12)),
+                                    Text(
+                                      '\$${(snapshot.data ?? 0).toStringAsFixed(0)} COP',
+                                      style: GoogleFonts.poppins(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                    ),
+                                  ],
+                                ),
+                                const Spacer(),
+                                const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
+
+                  const SizedBox(height: 16),
+                ],
               ),
-
-            const SizedBox(height: 16),
-
-            // Tab Bar
-            TabBar(
-              controller: _tabController,
-              labelColor: MykywaColors.darkText,
-              unselectedLabelColor: MykywaColors.greyText,
-              indicatorColor: MykywaColors.primaryYellow,
-              labelStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
-              tabs: const [
-                Tab(text: 'Muro'),
-                Tab(text: 'Productos'),
-                Tab(text: 'Galería'),
-                Tab(text: 'Info'),
-              ],
             ),
-
-            // Tab Content
-            SizedBox(
-              height: 300,
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SliverTabBarDelegate(
+                TabBar(
+                  controller: _tabController,
+                  labelColor: MykywaColors.darkText,
+                  unselectedLabelColor: MykywaColors.greyText,
+                  indicatorColor: MykywaColors.primaryYellow,
+                  labelStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  tabs: const [
+                    Tab(text: 'Muro'),
+                    Tab(text: 'Productos'),
+                    Tab(text: 'Galería'),
+                    Tab(text: 'Info'),
+                  ],
+                ),
+              ),
+            ),
+          ];
+        },
+        body: Column(
+          children: [
+            Expanded(
               child: TabBarView(
                 controller: _tabController,
                 children: [
@@ -228,7 +227,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   void _showProfileMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      builder: (context) => Column(
+      builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(leading: const Icon(Icons.edit), title: const Text('Editar perfil'), onTap: () {}),
@@ -236,12 +235,39 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Cerrar sesión', style: TextStyle(color: Colors.red)),
-            onTap: () => AuthService().signOut(),
+            onTap: () {
+              Navigator.pop(sheetContext); // Close sheet before signing out
+              AuthService().signOut();
+            },
           ),
         ],
       ),
     );
   }
+}
+
+/// Delegate to pin the TabBar at the top when scrolling.
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final TabBar _tabBar;
+
+  _SliverTabBarDelegate(this._tabBar);
+
+  @override
+  double get minExtent => _tabBar.preferredSize.height;
+  @override
+  double get maxExtent => _tabBar.preferredSize.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Material(
+      color: MykywaColors.white,
+      elevation: overlapsContent ? 1 : 0,
+      child: _tabBar,
+    );
+  }
+
+  @override
+  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) => false;
 }
 
 class _StatItem extends StatelessWidget {

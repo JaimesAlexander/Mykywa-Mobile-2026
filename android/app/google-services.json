@@ -12,7 +12,12 @@
           "package_name": "com.mykywa.mykywa_mobile"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "282001994190-tjfn0ab2qfc1ibuarot6o56r2neipu94.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyACmh5AgGX--bMoX8P0YN31VYZpwH7wxOY"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "282001994190-tjfn0ab2qfc1ibuarot6o56r2neipu94.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "282001994190-b8c9ai12rjla5jmobtfh8sjsdqa7fcnn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mykywa.mykywaMobile"
+              }
+            }
+          ]
         }
       }
     }

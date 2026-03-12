@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -63,7 +60,17 @@ class DefaultFirebaseOptions {
     messagingSenderId: '282001994190',
     projectId: 'mykywa-mobile',
     storageBucket: 'mykywa-mobile.firebasestorage.app',
+    iosClientId: '282001994190-b8c9ai12rjla5jmobtfh8sjsdqa7fcnn.apps.googleusercontent.com',
     iosBundleId: 'com.mykywa.mykywaMobile',
+  );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBMp4Zfqy-e0IlxHNZ_OhBfnN-BUGsPNlI',
+    appId: '1:282001994190:web:010c00396df38d19e23b9f',
+    messagingSenderId: '282001994190',
+    projectId: 'mykywa-mobile',
+    authDomain: 'mykywa-mobile.firebaseapp.com',
+    storageBucket: 'mykywa-mobile.firebasestorage.app',
   );
 
 }

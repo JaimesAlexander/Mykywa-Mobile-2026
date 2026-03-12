@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
+import 'package:mykywa_mobile/services/seed_service.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -18,6 +19,13 @@ class _LoginScreenState extends State<LoginScreen> {
   String _selectedLanguage = 'Español';
 
   @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
@@ -30,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    MykywaColors.primaryYellow.withOpacity(0.3),
+                    MykywaColors.primaryYellow.withValues(alpha: 0.3),
                     Colors.white,
                   ],
                 ),
@@ -165,6 +173,40 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          
+          // Hidden debug seed button top right
+          Positioned(
+            top: 48,
+            right: 16,
+            child: GestureDetector(
+              onTap: () async {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Seeding demo data...')),
+                );
+                try {
+                  await SeedService().seedDemoData();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('✅ Data Seeded Successfully!'),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('❌ Seed failed: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Icon(Icons.bug_report, color: Colors.transparent, size: 40),
             ),
           ),
         ],

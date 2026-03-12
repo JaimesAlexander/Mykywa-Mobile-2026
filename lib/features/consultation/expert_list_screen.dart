@@ -74,13 +74,9 @@ class _ExpertCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.star, color: Colors.amber, size: 16),
-                        const SizedBox(width: 4),
-                        Text('4.8', style: GoogleFonts.inter(fontSize: 12, color: Colors.grey[600])),
-                        const SizedBox(width: 12),
                         Icon(Icons.verified, color: Colors.green, size: 16),
                         const SizedBox(width: 4),
-                        Text('Expert', style: GoogleFonts.inter(fontSize: 12, color: Colors.grey[600])),
+                        Text('Verificado', style: GoogleFonts.inter(fontSize: 12, color: Colors.grey[600])),
                       ],
                     ),
                   ],

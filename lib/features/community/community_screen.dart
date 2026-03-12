@@ -4,6 +4,7 @@ import 'package:mykywa_mobile/models/post_model.dart';
 import 'package:mykywa_mobile/repositories/post_repository.dart';
 import 'package:mykywa_mobile/features/community/post_card.dart';
 import 'package:mykywa_mobile/features/community/create_post_screen.dart';
+import 'package:mykywa_mobile/features/notifications/notifications_screen.dart' as mykywa_notifications;
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:mykywa_mobile/widgets/hex_avatar.dart';
 
@@ -27,7 +28,12 @@ class CommunityScreen extends StatelessWidget {
           _BadgeIcon(
             icon: Icons.notifications_outlined,
             count: 14,
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context, 
+                MaterialPageRoute(builder: (context) => const mykywa_notifications.NotificationsScreen()),
+              );
+            },
           ),
         ],
       ),
