@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:mykywa_mobile/models/post_model.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:mykywa_mobile/widgets/hex_avatar.dart';
@@ -95,23 +97,15 @@ class PostCard extends StatelessWidget {
             Container(
               constraints: const BoxConstraints(maxHeight: 300),
               width: double.infinity,
-              child: Image.network(
-                post.imageUrl!,
+              child: CachedNetworkImage(
+                imageUrl: post.imageUrl!,
                 fit: BoxFit.cover,
-                loadingBuilder: (_, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    height: 200,
-                    color: MykywaColors.lightGrey,
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        color: MykywaColors.primaryYellow,
-                        strokeWidth: 2,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (_, e, s) => Container(
+                placeholder: (_, __) => Shimmer.fromColors(
+                  baseColor: Colors.grey.shade200,
+                  highlightColor: Colors.grey.shade50,
+                  child: Container(height: 200, color: Colors.white),
+                ),
+                errorWidget: (_, __, ___) => Container(
                   height: 200,
                   color: MykywaColors.lightGrey,
                   child: Center(
