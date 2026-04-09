@@ -147,7 +147,6 @@ class _NotificationTile extends StatelessWidget {
         bgColor = Colors.orange.shade50;
         break;
       case NotificationType.system:
-      default:
         iconData = Icons.info_outline;
         iconColor = MykywaColors.primaryYellow;
         bgColor = MykywaColors.lightYellow;

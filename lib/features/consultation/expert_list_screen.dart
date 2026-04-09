@@ -82,7 +82,7 @@ class ExpertListScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         physics: const NeverScrollableScrollPhysics(),
         itemCount: 5,
-        itemBuilder: (_, __) => Container(
+        itemBuilder: (ctx, i) => Container(
           height: 90,
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(

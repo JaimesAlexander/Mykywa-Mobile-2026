@@ -129,12 +129,12 @@ class _CropCard extends StatelessWidget {
             CachedNetworkImage(
               imageUrl: crop.imageUrl,
               fit: BoxFit.cover,
-              placeholder: (_, __) => Shimmer.fromColors(
+              placeholder: (ctx, p) => Shimmer.fromColors(
                 baseColor: Colors.grey.shade200,
                 highlightColor: Colors.grey.shade50,
                 child: Container(color: Colors.white),
               ),
-              errorWidget: (_, __, ___) => Container(
+              errorWidget: (ctx, p, err) => Container(
                 color: MykywaColors.lightGrey,
                 child: const Center(child: Icon(Icons.grass, size: 48, color: MykywaColors.greyText)),
               ),

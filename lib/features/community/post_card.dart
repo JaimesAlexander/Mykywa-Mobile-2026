@@ -100,12 +100,12 @@ class PostCard extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: post.imageUrl!,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => Shimmer.fromColors(
+                placeholder: (ctx, p) => Shimmer.fromColors(
                   baseColor: Colors.grey.shade200,
                   highlightColor: Colors.grey.shade50,
                   child: Container(height: 200, color: Colors.white),
                 ),
-                errorWidget: (_, __, ___) => Container(
+                errorWidget: (ctx, p, err) => Container(
                   height: 200,
                   color: MykywaColors.lightGrey,
                   child: Center(

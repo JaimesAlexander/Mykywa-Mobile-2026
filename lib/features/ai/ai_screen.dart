@@ -74,7 +74,7 @@ class _AiScreenState extends State<AiScreen> {
                           ? Theme.of(context).colorScheme.primaryContainer 
                           : isSystem 
                               ? Colors.red[100] 
-                              : Theme.of(context).colorScheme.surfaceVariant,
+                              : Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(msg['text'] ?? ''),

@@ -85,7 +85,7 @@ class _ConsultationCard extends StatelessWidget {
                 ),
                 Chip(
                   label: Text(consultation.status.name.toUpperCase(), style: const TextStyle(fontSize: 10)),
-                  backgroundColor: _statusColor.withOpacity(0.2),
+                  backgroundColor: _statusColor.withValues(alpha: 0.2),
                   labelStyle: TextStyle(color: _statusColor),
                 ),
               ],

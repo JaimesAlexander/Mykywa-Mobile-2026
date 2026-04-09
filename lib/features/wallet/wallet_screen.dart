@@ -36,7 +36,7 @@ class WalletScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.green.withOpacity(0.3),
+                  color: Colors.green.withValues(alpha: 0.3),
                   blurRadius: 15,
                   offset: const Offset(0, 8),
                 ),
@@ -121,7 +121,7 @@ class _WalletButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.white.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -146,7 +146,7 @@ class _TransactionTile extends StatelessWidget {
     final isCredit = transaction.type == TransactionType.credit;
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: isCredit ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+        backgroundColor: isCredit ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
         child: Icon(
           isCredit ? Icons.arrow_downward : Icons.arrow_upward,
           color: isCredit ? Colors.green : Colors.red,

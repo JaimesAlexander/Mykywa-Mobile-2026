@@ -28,6 +28,7 @@ class ScheduleScreen extends StatelessWidget {
             icon: const Icon(Icons.add_circle_outline),
             tooltip: 'Add Test Class',
             onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
               try {
                 await repository.createSchedule(
                   ScheduleModel(
@@ -38,11 +39,11 @@ class ScheduleScreen extends StatelessWidget {
                     capacity: 10,
                   ),
                 );
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(content: Text('Test class added')),
                 );
               } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(content: Text('Error: $e')),
                 );
               }

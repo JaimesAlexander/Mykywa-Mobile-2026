@@ -132,7 +132,7 @@ class MarketplaceScreen extends StatelessWidget {
           mainAxisSpacing: 14,
         ),
         itemCount: 6,
-        itemBuilder: (_, __) => Container(
+        itemBuilder: (ctx, idx) => Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -170,12 +170,12 @@ class _ProductCard extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: product.imageUrl,
                     fit: BoxFit.cover,
-                    placeholder: (_, __) => Shimmer.fromColors(
+                    placeholder: (ctx, url) => Shimmer.fromColors(
                       baseColor: Colors.grey.shade200,
                       highlightColor: Colors.grey.shade50,
                       child: Container(color: Colors.white),
                     ),
-                    errorWidget: (_, __, ___) => Container(
+                    errorWidget: (ctx, url, err) => Container(
                       color: MykywaColors.lightGrey,
                       child: const Center(
                         child: Icon(Icons.shopping_bag_outlined, size: 40, color: MykywaColors.greyText),

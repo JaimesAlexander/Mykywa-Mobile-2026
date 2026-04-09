@@ -293,13 +293,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             right: 16,
             child: GestureDetector(
               onTap: () async {
-                ScaffoldMessenger.of(context).showSnackBar(
+                final messenger = ScaffoldMessenger.of(context);
+                messenger.showSnackBar(
                   const SnackBar(content: Text('Seeding demo data...')),
                 );
                 try {
                   await SeedService().seedDemoData();
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       const SnackBar(
                         content: Text('✅ Data Seeded Successfully!'),
                         backgroundColor: Colors.green,
@@ -308,7 +309,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   }
                 } catch (e) {
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(
                         content: Text('❌ Seed failed: $e'),
                         backgroundColor: Colors.red,
