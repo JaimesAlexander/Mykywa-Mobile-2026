@@ -12,6 +12,12 @@ class PestRepository {
             toFirestore: (pest, _) => pest.toJson()..remove('id'),
           );
 
+  // Get all pests
+  Stream<List<PestModel>> getAllPests() {
+    return _pests.orderBy('name').snapshots().map(
+        (snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
+
   // Get pests for a specific crop
   Stream<List<PestModel>> getPestsForCrop(String cropId) {
     return _pests
@@ -20,26 +26,35 @@ class PestRepository {
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
 
-  // Add a new pest
-  Future<void> addPest(PestModel pest) async {
-    if (AuthService().currentUser == null) throw Exception("Unauthorized");
-    await _pests.add(pest);
+  // Get a single pest
+  Future<PestModel?> getPest(String id) async {
+    final doc = await _pests.doc(id).get();
+    return doc.data();
   }
 
-  // CLONE LOGIC: Copy a pest to another crop
+  // Add a new pest
+  Future<DocumentReference<PestModel>> addPest(PestModel pest) async {
+    if (AuthService().currentUser == null) throw Exception("Unauthorized");
+    return await _pests.add(pest);
+  }
+
+  // Clone a pest to another crop
   Future<void> clonePestToCrop(String originalPestId, String targetCropId) async {
     final doc = await _pests.doc(originalPestId).get();
     if (!doc.exists) throw Exception("Original pest not found");
 
     final original = doc.data()!;
-
     final newPest = PestModel(
-      id: '', // Firestore will assign
+      id: '',
       name: original.name,
+      scientificName: original.scientificName,
       description: original.description,
       imageUrl: original.imageUrl,
       associatedCropId: targetCropId,
       cloneFromId: originalPestId,
+      symptoms: original.symptoms,
+      treatment: original.treatment,
+      prevention: original.prevention,
     );
 
     await addPest(newPest);

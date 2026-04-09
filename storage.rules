@@ -6,19 +6,19 @@ service firebase.storage {
     function isAuthenticated() {
       return request.auth != null;
     }
-    
+
     function isImageFile() {
       return request.resource.contentType.matches('image/.*');
     }
-    
+
     function isVideoFile() {
       return request.resource.contentType.matches('video/.*');
     }
-    
+
     function isUnder5MB() {
       return request.resource.size < 5 * 1024 * 1024;
     }
-    
+
     function isUnder50MB() {
       return request.resource.size < 50 * 1024 * 1024;
     }
@@ -41,15 +41,16 @@ service firebase.storage {
       allow write: if isAuthenticated() && isImageFile() && isUnder5MB();
     }
 
-    // Crop/Topic images (Admin only - no client writes)
-    match /crops/{cropId}/{fileName} {
+    // Crop images — authenticated users can upload
+    match /crops/{fileName} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAuthenticated() && isImageFile() && isUnder5MB();
     }
-    
-    match /pests/{pestId}/{fileName} {
+
+    // Pest images — authenticated users can upload
+    match /pests/{fileName} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAuthenticated() && isImageFile() && isUnder5MB();
     }
   }
 }

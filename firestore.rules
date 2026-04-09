@@ -6,9 +6,25 @@ service cloud.firestore {
     function isAuthenticated() {
       return request.auth != null;
     }
-    
+
     function isOwner(userId) {
       return request.auth.uid == userId;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isExpert() {
+      return isAuthenticated() && getUserRole() == 'expert';
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+
+    function isExpertOrAdmin() {
+      return isAuthenticated() && (getUserRole() == 'expert' || getUserRole() == 'admin');
     }
 
     // Users
@@ -19,23 +35,26 @@ service cloud.firestore {
       allow delete: if false; // No self-delete
     }
 
-    // Crops (Admin-managed, public read)
+    // Crops — experts and admins can create/update, public read
     match /crops/{cropId} {
       allow read: if true;
-      allow write: if false; // Admin only via console/CLI
+      allow create: if isExpertOrAdmin();
+      allow update: if isExpertOrAdmin();
+      allow delete: if isAdmin();
     }
 
     // Topics
     match /topics/{topicId} {
       allow read: if true;
-      allow write: if false; // Admin only
+      allow write: if isAdmin();
     }
 
-    // Pests
+    // Pests — experts and admins can create/update, public read
     match /pests/{pestId} {
       allow read: if true;
-      allow create: if isAuthenticated();
-      allow update, delete: if false; // Admin only
+      allow create: if isExpertOrAdmin();
+      allow update: if isExpertOrAdmin();
+      allow delete: if isAdmin();
     }
 
     // Posts
@@ -62,10 +81,10 @@ service cloud.firestore {
 
     // Consultations
     match /consultations/{consultationId} {
-      allow read: if isAuthenticated() && 
+      allow read: if isAuthenticated() &&
         (resource.data.farmerId == request.auth.uid || resource.data.expertId == request.auth.uid);
       allow create: if isAuthenticated();
-      allow update: if isAuthenticated() && 
+      allow update: if isAuthenticated() &&
         (resource.data.farmerId == request.auth.uid || resource.data.expertId == request.auth.uid);
     }
 
@@ -88,6 +107,14 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isAuthenticated();
       allow delete: if isAuthenticated() && resource.data.followerId == request.auth.uid;
+    }
+
+    // Schedules
+    match /schedules/{scheduleId} {
+      allow read: if true;
+      allow create: if isExpertOrAdmin();
+      allow update: if isExpertOrAdmin();
+      allow delete: if isAdmin();
     }
   }
 }
