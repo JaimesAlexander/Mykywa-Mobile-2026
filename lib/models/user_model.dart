@@ -15,12 +15,16 @@ class UserModel {
   final String email;
   final String displayName;
   final String? photoURL;
+  final String? coverURL;
   final UserRole role;
+  final String bio;
+  final String activityTitle;
+  final String location;
   final double walletBalance;
-  
+
   @JsonKey(fromJson: _timestampFromJson, toJson: _timestampToJson)
   final DateTime? createdAt;
-  
+
   @JsonKey(fromJson: _timestampFromJson, toJson: _timestampToJson)
   final DateTime? lastLogin;
 
@@ -29,7 +33,11 @@ class UserModel {
     required this.email,
     required this.displayName,
     this.photoURL,
+    this.coverURL,
     this.role = UserRole.farmer,
+    this.bio = '',
+    this.activityTitle = '',
+    this.location = '',
     this.walletBalance = 0.0,
     this.createdAt,
     this.lastLogin,
