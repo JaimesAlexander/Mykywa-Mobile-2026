@@ -73,11 +73,11 @@ class ProfilePostCard extends StatelessWidget {
                   width: double.infinity,
                   height: 200,
                   fit: BoxFit.cover,
-                  placeholder: (_, __) => Container(
+                  placeholder: (context, url) => Container(
                     height: 200,
                     color: MykywaColors.lightGrey,
                   ),
-                  errorWidget: (_, __, ___) => Container(
+                  errorWidget: (context, err, trace) => Container(
                     height: 200,
                     color: MykywaColors.lightGrey,
                     child: const Icon(Icons.image, color: MykywaColors.greyText),

@@ -247,8 +247,8 @@ class _ProfileScreenState extends State<ProfileScreen>
           itemBuilder: (_, i) => CachedNetworkImage(
             imageUrl: posts[i].imageUrl!,
             fit: BoxFit.cover,
-            placeholder: (_, __) => Container(color: MykywaColors.lightGrey),
-            errorWidget: (_, __, ___) => Container(
+            placeholder: (context, url) => Container(color: MykywaColors.lightGrey),
+            errorWidget: (context, err, trace) => Container(
               color: MykywaColors.lightGrey,
               child: const Icon(Icons.image, color: MykywaColors.greyText),
             ),
@@ -350,20 +350,18 @@ class _ProfileScreenState extends State<ProfileScreen>
           ListTile(
             leading: const Icon(Icons.edit_outlined),
             title: const Text('Editar perfil'),
-            onTap: () {
+            onTap: () async {
+              final navigator = Navigator.of(context);
               Navigator.pop(sheetContext);
               final uid = _currentUid;
-              if (uid != null) {
-                _profileRepo.getUserStream(uid).first.then((user) {
-                  if (user != null && mounted) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => EditProfileScreen(user: user),
-                      ),
-                    );
-                  }
-                });
+              if (uid == null) return;
+              final user = await _profileRepo.getUserStream(uid).first;
+              if (user != null && mounted) {
+                navigator.push(
+                  MaterialPageRoute(
+                    builder: (_) => EditProfileScreen(user: user),
+                  ),
+                );
               }
             },
           ),
@@ -506,8 +504,8 @@ class _ProductCard extends StatelessWidget {
               imageUrl: product.imageUrl,
               width: double.infinity,
               fit: BoxFit.cover,
-              placeholder: (_, __) => Container(color: MykywaColors.lightGrey),
-              errorWidget: (_, __, ___) => Container(
+              placeholder: (context, url) => Container(color: MykywaColors.lightGrey),
+              errorWidget: (context, err, trace) => Container(
                 color: MykywaColors.lightGrey,
                 child: const Icon(Icons.inventory_2,
                     color: MykywaColors.greyText),

@@ -6,7 +6,6 @@ import 'package:mykywa_mobile/models/post_model.dart';
 import 'package:mykywa_mobile/models/product_model.dart';
 import 'package:mykywa_mobile/repositories/profile_repository.dart';
 import 'package:mykywa_mobile/repositories/follow_repository.dart';
-import 'package:mykywa_mobile/services/auth_service.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:mykywa_mobile/features/profile/widgets/profile_header_widget.dart';
 import 'package:mykywa_mobile/features/profile/widgets/profile_stats_widget.dart';
@@ -290,8 +289,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           itemBuilder: (_, i) => CachedNetworkImage(
             imageUrl: posts[i].imageUrl!,
             fit: BoxFit.cover,
-            placeholder: (_, __) => Container(color: MykywaColors.lightGrey),
-            errorWidget: (_, __, ___) => Container(
+            placeholder: (context, url) => Container(color: MykywaColors.lightGrey),
+            errorWidget: (context, err, trace) => Container(
               color: MykywaColors.lightGrey,
               child: const Icon(Icons.image, color: MykywaColors.greyText),
             ),
@@ -426,8 +425,8 @@ class _ProductCard extends StatelessWidget {
               imageUrl: product.imageUrl,
               width: double.infinity,
               fit: BoxFit.cover,
-              placeholder: (_, __) => Container(color: MykywaColors.lightGrey),
-              errorWidget: (_, __, ___) => Container(
+              placeholder: (context, url) => Container(color: MykywaColors.lightGrey),
+              errorWidget: (context, err, trace) => Container(
                 color: MykywaColors.lightGrey,
                 child: const Icon(Icons.inventory_2, color: MykywaColors.greyText),
               ),

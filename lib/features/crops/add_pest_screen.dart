@@ -200,7 +200,7 @@ class _AddPestScreenState extends State<AddPestScreen> {
       builder: (context, snapshot) {
         final crops = snapshot.data ?? [];
         return DropdownButtonFormField<String>(
-          value: _selectedCropId,
+          initialValue: _selectedCropId,
           decoration: InputDecoration(
             labelText: 'Cultivo asociado',
             labelStyle: GoogleFonts.inter(color: MykywaColors.greyText),

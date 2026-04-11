@@ -56,11 +56,11 @@ class ProfileHeaderWidget extends StatelessWidget {
                           ? CachedNetworkImage(
                               imageUrl: user.photoURL!,
                               fit: BoxFit.cover,
-                              placeholder: (_, __) => Container(
+                              placeholder: (context, url) => Container(
                                 color: MykywaColors.lightGrey,
                                 child: const Icon(Icons.person, size: 50, color: MykywaColors.greyText),
                               ),
-                              errorWidget: (_, __, ___) => Container(
+                              errorWidget: (context, err, trace) => Container(
                                 color: MykywaColors.lightGrey,
                                 child: const Icon(Icons.person, size: 50, color: MykywaColors.greyText),
                               ),

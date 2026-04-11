@@ -276,7 +276,7 @@ class _AddCropScreenState extends State<AddCropScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
-        value: _categoryCtrl.text.isEmpty ? null : _categoryCtrl.text,
+        initialValue: _categoryCtrl.text.isEmpty ? null : _categoryCtrl.text,
         decoration: InputDecoration(
           labelText: 'Categoría',
           labelStyle: GoogleFonts.inter(color: MykywaColors.greyText),
