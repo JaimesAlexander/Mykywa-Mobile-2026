@@ -44,7 +44,17 @@ class MykywaDrawer extends StatelessWidget {
                       _buildSolutions(context),
                       const Divider(height: 24, indent: 20, endIndent: 20),
                       _buildSettings(context),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: Text(
+                          'v0.2.0 (build 2)',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: MykywaColors.greyText.withValues(alpha: 0.6),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                     ],
                   );
                 },

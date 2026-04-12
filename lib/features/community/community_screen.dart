@@ -8,8 +8,17 @@ import 'package:mykywa_mobile/features/notifications/notifications_screen.dart' 
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:mykywa_mobile/widgets/hex_avatar.dart';
 
-class CommunityScreen extends StatelessWidget {
+class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key});
+
+  @override
+  State<CommunityScreen> createState() => _CommunityScreenState();
+}
+
+class _CommunityScreenState extends State<CommunityScreen> {
+  Key _streamKey = UniqueKey();
+
+  void _retry() => setState(() => _streamKey = UniqueKey());
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +75,7 @@ class CommunityScreen extends StatelessWidget {
           // ── Posts Feed ──────────────────────────────────────
           Expanded(
             child: StreamBuilder<List<PostModel>>(
+              key: _streamKey,
               stream: PostRepository().getGlobalFeed(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
@@ -77,6 +87,7 @@ class CommunityScreen extends StatelessWidget {
                   );
                 }
                 if (snapshot.hasError) {
+                  debugPrint('CommunityScreen error: ${snapshot.error}');
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(32),
@@ -101,6 +112,12 @@ class CommunityScreen extends StatelessWidget {
                               fontSize: 13,
                               color: MykywaColors.greyText,
                             ),
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: _retry,
+                            icon: const Icon(Icons.refresh, size: 18),
+                            label: const Text('Reintentar'),
                           ),
                         ],
                       ),

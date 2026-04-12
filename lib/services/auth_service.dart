@@ -39,9 +39,10 @@ class AuthService {
   Future<UserCredential> signInWithEmail(String email, String password) async {
     try {
       UserCredential result = await _auth.signInWithEmailAndPassword(
-        email: email, 
+        email: email,
         password: password
       );
+      await _updatedUserRecord(result.user);
       return result;
     } catch (e) {
       rethrow;

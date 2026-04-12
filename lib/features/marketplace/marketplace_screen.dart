@@ -6,8 +6,17 @@ import 'package:mykywa_mobile/models/product_model.dart';
 import 'package:mykywa_mobile/repositories/product_repository.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 
-class MarketplaceScreen extends StatelessWidget {
+class MarketplaceScreen extends StatefulWidget {
   const MarketplaceScreen({super.key});
+
+  @override
+  State<MarketplaceScreen> createState() => _MarketplaceScreenState();
+}
+
+class _MarketplaceScreenState extends State<MarketplaceScreen> {
+  Key _streamKey = UniqueKey();
+
+  void _retry() => setState(() => _streamKey = UniqueKey());
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +32,7 @@ class MarketplaceScreen extends StatelessWidget {
         ],
       ),
       body: StreamBuilder<List<ProductModel>>(
+        key: _streamKey,
         stream: ProductRepository().getGlobalFeed(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -30,6 +40,7 @@ class MarketplaceScreen extends StatelessWidget {
           }
 
           if (snapshot.hasError) {
+            debugPrint('MarketplaceScreen error: ${snapshot.error}');
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
@@ -57,6 +68,12 @@ class MarketplaceScreen extends StatelessWidget {
                     Text(
                       'Intenta de nuevo más tarde',
                       style: GoogleFonts.inter(fontSize: 13, color: MykywaColors.greyText),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: _retry,
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text('Reintentar'),
                     ),
                   ],
                 ),

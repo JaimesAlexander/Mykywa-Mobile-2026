@@ -22,6 +22,9 @@ class _CropScreenState extends State<CropScreen> {
   String _searchQuery = '';
   bool _isSearching = false;
   final TextEditingController _searchController = TextEditingController();
+  Key _streamKey = UniqueKey();
+
+  void _retry() => setState(() => _streamKey = UniqueKey());
 
   @override
   void dispose() {
@@ -43,6 +46,7 @@ class _CropScreenState extends State<CropScreen> {
             )
           : null,
       body: StreamBuilder<List<CropModel>>(
+        key: _streamKey,
         stream: _cropRepo.getCrops(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -50,6 +54,7 @@ class _CropScreenState extends State<CropScreen> {
           }
 
           if (snapshot.hasError) {
+            debugPrint('CropScreen error: ${snapshot.error}');
             return _buildErrorState();
           }
 
@@ -381,6 +386,12 @@ class _CropScreenState extends State<CropScreen> {
             Text(
               'Intenta de nuevo más tarde',
               style: GoogleFonts.inter(fontSize: 13, color: MykywaColors.greyText),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _retry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Reintentar'),
             ),
           ],
         ),
