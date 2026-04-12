@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:mykywa_mobile/models/post_model.dart';
 import 'package:mykywa_mobile/models/user_model.dart';
 import 'package:mykywa_mobile/repositories/post_repository.dart';
+import 'package:mykywa_mobile/features/community/share_post_dialog.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -184,11 +185,13 @@ class PostCard extends StatelessWidget {
             onTap: onCommentTap,
           ),
           const SizedBox(width: 24),
-          _ActionButton(
-            icon: Icons.repeat,
-            count: post.shareCount,
-            onTap: null, // wired in Phase 6
-          ),
+          Builder(builder: (ctx) {
+            return _ActionButton(
+              icon: Icons.repeat,
+              count: post.shareCount,
+              onTap: () => showSharePostDialog(ctx, post: post, author: author),
+            );
+          }),
         ],
       ),
     );
