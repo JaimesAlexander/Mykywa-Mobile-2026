@@ -32,36 +32,7 @@ class _CropScreenState extends State<CropScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: _isSearching
-            ? TextField(
-                controller: _searchController,
-                autofocus: true,
-                style: GoogleFonts.inter(color: Colors.white, fontSize: 16),
-                decoration: InputDecoration(
-                  hintText: 'Buscar cultivo...',
-                  hintStyle: GoogleFonts.inter(color: Colors.white70),
-                  border: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                ),
-                onChanged: (v) => setState(() => _searchQuery = v),
-              )
-            : Text('Cultivos', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: Icon(_isSearching ? Icons.close : Icons.search),
-            onPressed: () {
-              setState(() {
-                _isSearching = !_isSearching;
-                if (!_isSearching) {
-                  _searchQuery = '';
-                  _searchController.clear();
-                }
-              });
-            },
-          ),
-        ],
-      ),
+      backgroundColor: MykywaColors.white,
       floatingActionButton: AuthService().currentUser != null
           ? FloatingActionButton(
               onPressed: () => Navigator.push(
@@ -78,10 +49,14 @@ class _CropScreenState extends State<CropScreen> {
             return _buildShimmerLoading();
           }
 
+          if (snapshot.hasError) {
+            return _buildErrorState();
+          }
+
           final allCrops = snapshot.data ?? [];
 
           if (allCrops.isEmpty) {
-            return _buildEmptyState();
+            return _buildEmptyWithHeader();
           }
 
           // Extract categories
@@ -95,7 +70,9 @@ class _CropScreenState extends State<CropScreen> {
           // Filter crops
           var filteredCrops = allCrops;
           if (_selectedCategory != null) {
-            filteredCrops = filteredCrops.where((c) => c.category == _selectedCategory).toList();
+            filteredCrops = filteredCrops
+                .where((c) => c.category == _selectedCategory)
+                .toList();
           }
           if (_searchQuery.isNotEmpty) {
             final q = _searchQuery.toLowerCase();
@@ -107,56 +84,89 @@ class _CropScreenState extends State<CropScreen> {
                 .toList();
           }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Category chips
-              if (categories.isNotEmpty) _buildCategoryChips(categories),
-              // Section header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text(
-                  _selectedCategory ?? 'TODOS',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: MykywaColors.greyText,
-                    letterSpacing: 1.2,
+          return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              // ── Gradient header ─────────────────────────────
+              _buildGradientHeader(),
+
+              // ── Page title ──────────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  child: _isSearching
+                      ? _buildSearchField()
+                      : Text(
+                          'Cultivos',
+                          style: GoogleFonts.poppins(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: MykywaColors.darkText,
+                          ),
+                        ),
+                ),
+              ),
+
+              // ── "DE TU INTERÉS" category pills ─────────────
+              if (categories.isNotEmpty && !_isSearching)
+                SliverToBoxAdapter(
+                  child: _buildInterestSection(categories),
+                ),
+
+              // ── "TODOS" section header ─────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                  child: Text(
+                    _selectedCategory?.toUpperCase() ?? 'TODOS',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: MykywaColors.greyText,
+                      letterSpacing: 1.2,
+                    ),
                   ),
                 ),
               ),
-              // Crops grid
-              Expanded(
-                child: filteredCrops.isEmpty
-                    ? Center(
+
+              // ── Crop grid ──────────────────────────────────
+              filteredCrops.isEmpty
+                  ? SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
                         child: Text(
                           'No se encontraron cultivos',
                           style: GoogleFonts.inter(color: MykywaColors.greyText),
                         ),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.all(16),
-                        physics: const BouncingScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      ),
+                    )
+                  : SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 3,
                           childAspectRatio: 0.82,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 16,
                         ),
-                        itemCount: filteredCrops.length,
-                        itemBuilder: (context, index) {
-                          return _CropGridItem(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => _CropGridItem(
                             crop: filteredCrops[index],
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => CropDetailScreen(crop: filteredCrops[index]),
+                                builder: (_) =>
+                                    CropDetailScreen(crop: filteredCrops[index]),
                               ),
                             ),
-                          );
-                        },
+                          ),
+                          childCount: filteredCrops.length,
+                        ),
                       ),
-              ),
+                    ),
+
+              const SliverToBoxAdapter(child: SizedBox(height: 80)),
             ],
           );
         },
@@ -164,35 +174,138 @@ class _CropScreenState extends State<CropScreen> {
     );
   }
 
-  Widget _buildCategoryChips(List<String> categories) {
-    return SizedBox(
-      height: 50,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        children: [
-          _buildChip('Todos', _selectedCategory == null, () {
-            setState(() => _selectedCategory = null);
-          }),
-          ...categories.map((cat) => _buildChip(cat, _selectedCategory == cat, () {
-                setState(() => _selectedCategory = cat);
-              })),
-        ],
+  // ── Gradient header ─────────────────────────────────────────
+
+  Widget _buildGradientHeader() {
+    final topPadding = MediaQuery.of(context).padding.top;
+    return SliverToBoxAdapter(
+      child: Container(
+        padding: EdgeInsets.only(top: topPadding),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFF5C51B), Color(0xFFFFD54F)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x30000000),
+              blurRadius: 8,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 12, 16),
+          child: Row(
+            children: [
+              Text(
+                'Agromapp',
+                style: GoogleFonts.poppins(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                icon: Icon(
+                  _isSearching ? Icons.close : Icons.search,
+                  color: Colors.white,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _isSearching = !_isSearching;
+                    if (!_isSearching) {
+                      _searchQuery = '';
+                      _searchController.clear();
+                    }
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildChip(String label, bool selected, VoidCallback onTap) {
+  Widget _buildSearchField() {
+    return TextField(
+      controller: _searchController,
+      autofocus: true,
+      style: GoogleFonts.inter(fontSize: 16, color: MykywaColors.darkText),
+      decoration: InputDecoration(
+        hintText: 'Buscar cultivo...',
+        hintStyle: GoogleFonts.inter(color: MykywaColors.greyText),
+        prefixIcon: const Icon(Icons.search, color: MykywaColors.greyText),
+        filled: true,
+        fillColor: MykywaColors.lightGrey,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide.none,
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      ),
+      onChanged: (v) => setState(() => _searchQuery = v),
+    );
+  }
+
+  // ── Interest / category pills ───────────────────────────────
+
+  Widget _buildInterestSection(List<String> categories) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+          child: Text(
+            'DE TU INTERÉS',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: MykywaColors.greyText,
+              letterSpacing: 1.0,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 42,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              _buildPillChip('Todos', _selectedCategory == null, () {
+                setState(() => _selectedCategory = null);
+              }),
+              ...categories.map((cat) => _buildPillChip(
+                    cat,
+                    _selectedCategory == cat,
+                    () => setState(() => _selectedCategory = cat),
+                  )),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPillChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 10),
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           decoration: BoxDecoration(
             color: selected ? MykywaColors.primaryYellow : MykywaColors.lightGrey,
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? MykywaColors.primaryYellow : Colors.grey.shade300,
+              width: 0.5,
+            ),
           ),
           child: Text(
             label,
@@ -202,6 +315,74 @@ class _CropScreenState extends State<CropScreen> {
               color: selected ? Colors.white : MykywaColors.darkText,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  // ── States ──────────────────────────────────────────────────
+
+  Widget _buildEmptyWithHeader() {
+    final topPadding = MediaQuery.of(context).padding.top;
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.only(top: topPadding),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFF5C51B), Color(0xFFFFD54F)],
+            ),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 12, 16),
+            child: Row(
+              children: [
+                Text('Agromapp',
+                    style: GoogleFonts.poppins(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: _buildEmptyState()),
+      ],
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: MykywaColors.lightYellow,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.cloud_off_outlined,
+                  size: 48, color: MykywaColors.primaryYellow),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'No se pudo cargar los cultivos',
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: MykywaColors.greyText,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Intenta de nuevo más tarde',
+              style: GoogleFonts.inter(fontSize: 13, color: MykywaColors.greyText),
+            ),
+          ],
         ),
       ),
     );
@@ -218,7 +399,8 @@ class _CropScreenState extends State<CropScreen> {
               color: MykywaColors.lightYellow,
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.grass_outlined, size: 52, color: MykywaColors.primaryYellow),
+            child: Icon(Icons.grass_outlined,
+                size: 52, color: MykywaColors.primaryYellow),
           ),
           const SizedBox(height: 20),
           Text(
@@ -244,7 +426,7 @@ class _CropScreenState extends State<CropScreen> {
       baseColor: Colors.grey.shade200,
       highlightColor: Colors.grey.shade50,
       child: GridView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 120, 16, 16),
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
@@ -285,7 +467,6 @@ class _CropGridItem extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Circular image like the mockup
           Hero(
             tag: 'crop_${crop.id}',
             child: Container(
@@ -320,7 +501,8 @@ class _CropGridItem extends StatelessWidget {
                   ),
                   errorWidget: (ctx, url, err) => Container(
                     color: MykywaColors.lightGreen,
-                    child: const Icon(Icons.grass, color: MykywaColors.accentGreen, size: 32),
+                    child: const Icon(Icons.grass,
+                        color: MykywaColors.accentGreen, size: 32),
                   ),
                 ),
               ),

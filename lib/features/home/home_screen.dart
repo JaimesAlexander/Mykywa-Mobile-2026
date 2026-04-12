@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mykywa_mobile/features/community/community_screen.dart';
 import 'package:mykywa_mobile/features/crops/crop_screen.dart';
-import 'package:mykywa_mobile/features/marketplace/marketplace_screen.dart';
-import 'package:mykywa_mobile/features/profile/profile_screen.dart';
 import 'package:mykywa_mobile/features/consultation/expert_list_screen.dart';
-import 'package:mykywa_mobile/theme/mykywa_theme.dart';
+import 'package:mykywa_mobile/features/profile/profile_screen.dart';
+import 'package:mykywa_mobile/widgets/mykywa_bottom_nav.dart';
+import 'package:mykywa_mobile/widgets/mykywa_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,85 +15,44 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  static const List<Widget> _widgetOptions = <Widget>[
+  static const List<Widget> _screens = <Widget>[
     CommunityScreen(),
-    CropScreen(),
-    MarketplaceScreen(),
-    ExpertListScreen(),
     ProfileScreen(),
+    CropScreen(),
+    ExpertListScreen(),
   ];
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    setState(() => _selectedIndex = index);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
+      endDrawer: MykywaDrawer(
+        onNavigateToProfile: () {
+          setState(() => _selectedIndex = 1);
+        },
+      ),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
         switchInCurve: Curves.easeOut,
         switchOutCurve: Curves.easeIn,
         transitionBuilder: (child, animation) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+          return FadeTransition(opacity: animation, child: child);
         },
         child: KeyedSubtree(
           key: ValueKey<int>(_selectedIndex),
-          child: _widgetOptions[_selectedIndex],
+          child: _screens[_selectedIndex],
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: MykywaColors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: NavigationBar(
-          onDestinationSelected: _onItemTapped,
-          selectedIndex: _selectedIndex,
-          backgroundColor: Colors.transparent,
-          indicatorColor: MykywaColors.lightYellow,
-          height: 65,
-          animationDuration: const Duration(milliseconds: 400),
-          destinations: const <Widget>[
-            NavigationDestination(
-              selectedIcon: Icon(Icons.grid_view, color: MykywaColors.primaryYellow),
-              icon: Icon(Icons.grid_view_outlined, color: MykywaColors.greyText),
-              label: '',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.eco, color: MykywaColors.primaryYellow),
-              icon: Icon(Icons.eco_outlined, color: MykywaColors.greyText),
-              label: '',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.local_fire_department, color: MykywaColors.primaryYellow),
-              icon: Icon(Icons.local_fire_department_outlined, color: MykywaColors.greyText),
-              label: '',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.headset_mic, color: MykywaColors.primaryYellow),
-              icon: Icon(Icons.headset_mic_outlined, color: MykywaColors.greyText),
-              label: '',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.menu, color: MykywaColors.primaryYellow),
-              icon: Icon(Icons.menu_outlined, color: MykywaColors.greyText),
-              label: '',
-            ),
-          ],
-        ),
+      bottomNavigationBar: MykywaBottomNav(
+        selectedIndex: _selectedIndex,
+        onItemTapped: _onItemTapped,
+        onMenuTapped: () => _scaffoldKey.currentState?.openEndDrawer(),
       ),
     );
   }

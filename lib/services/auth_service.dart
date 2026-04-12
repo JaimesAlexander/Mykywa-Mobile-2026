@@ -83,6 +83,11 @@ class AuthService {
         'email': user.email,
         'displayName': name ?? user.displayName ?? 'New User',
         'photoURL': user.photoURL,
+        'coverURL': null,
+        'bio': '',
+        'activityTitle': '',
+        'location': '',
+        'walletBalance': 0.0,
         'role': 'farmer', // Default role — must match UserRole enum
         'createdAt': FieldValue.serverTimestamp(),
         'lastLogin': FieldValue.serverTimestamp(),

@@ -14,32 +14,13 @@ class CommunityScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Agromapp',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          _BadgeIcon(
-            icon: Icons.chat_bubble_outline,
-            count: 14,
-            onPressed: () {},
-          ),
-          _BadgeIcon(
-            icon: Icons.notifications_outlined,
-            count: 14,
-            onPressed: () {
-              Navigator.push(
-                context, 
-                MaterialPageRoute(builder: (context) => const mykywa_notifications.NotificationsScreen()),
-              );
-            },
-          ),
-        ],
-      ),
+      backgroundColor: MykywaColors.white,
       body: Column(
         children: [
-          // ── "What are you thinking?" input ──────────────
+          // ── Custom gradient header (replaces AppBar) ────────
+          _MuroHeader(),
+
+          // ── "What are you thinking?" input ─────────────────
           Material(
             color: MykywaColors.white,
             elevation: 0.5,
@@ -56,8 +37,7 @@ class CommunityScreen extends StatelessWidget {
                         MaterialPageRoute(
                             builder: (_) => const CreatePostScreen()),
                       ),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
@@ -83,7 +63,7 @@ class CommunityScreen extends StatelessWidget {
             ),
           ),
 
-          // ── Posts Feed ──────────────────────────────────
+          // ── Posts Feed ──────────────────────────────────────
           Expanded(
             child: StreamBuilder<List<PostModel>>(
               stream: PostRepository().getGlobalFeed(),
@@ -181,13 +161,74 @@ class CommunityScreen extends StatelessWidget {
   }
 }
 
-/// AppBar badge icon with notification count.
-class _BadgeIcon extends StatelessWidget {
+/// Custom floating gradient header matching Muro – 1.png mockup.
+/// Rounded bottom corners, yellow gradient, "Agromapp" + badge icons.
+class _MuroHeader extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top;
+    return Container(
+      padding: EdgeInsets.only(top: topPadding),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFFF5C51B), Color(0xFFFFD54F)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x30000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 12, 16),
+        child: Row(
+          children: [
+            Text(
+              'Agromapp',
+              style: GoogleFonts.poppins(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const Spacer(),
+            _HeaderBadgeIcon(
+              icon: Icons.chat_bubble_outline,
+              count: 14,
+              onPressed: () {},
+            ),
+            const SizedBox(width: 4),
+            _HeaderBadgeIcon(
+              icon: Icons.notifications_outlined,
+              count: 14,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          const mykywa_notifications.NotificationsScreen()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// AppBar badge icon with yellow notification count badge.
+class _HeaderBadgeIcon extends StatelessWidget {
   final IconData icon;
   final int count;
   final VoidCallback onPressed;
 
-  const _BadgeIcon({
+  const _HeaderBadgeIcon({
     required this.icon,
     required this.count,
     required this.onPressed,
@@ -197,7 +238,10 @@ class _BadgeIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        IconButton(icon: Icon(icon), onPressed: onPressed),
+        IconButton(
+          icon: Icon(icon, color: Colors.white),
+          onPressed: onPressed,
+        ),
         if (count > 0)
           Positioned(
             right: 6,
@@ -205,7 +249,7 @@ class _BadgeIcon extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: MykywaColors.white,
+                color: Colors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(

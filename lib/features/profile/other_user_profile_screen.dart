@@ -7,11 +7,10 @@ import 'package:mykywa_mobile/models/product_model.dart';
 import 'package:mykywa_mobile/repositories/profile_repository.dart';
 import 'package:mykywa_mobile/repositories/follow_repository.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
-import 'package:mykywa_mobile/features/profile/widgets/profile_header_widget.dart';
-import 'package:mykywa_mobile/features/profile/widgets/profile_stats_widget.dart';
-import 'package:mykywa_mobile/features/profile/widgets/profile_tab_bar.dart';
 import 'package:mykywa_mobile/features/profile/widgets/profile_post_card.dart';
 
+/// Profile screen for viewing another user or company profile.
+/// Supports both personal and company/business accounts.
 class OtherUserProfileScreen extends StatefulWidget {
   final String userId;
 
@@ -31,7 +30,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() => setState(() {}));
   }
 
@@ -68,8 +67,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         children: [
           const SizedBox(height: 8),
           Container(
-            width: 40,
-            height: 4,
+            width: 40, height: 4,
             decoration: BoxDecoration(
               color: Colors.grey.shade300,
               borderRadius: BorderRadius.circular(2),
@@ -94,17 +92,12 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           if (isFollowing)
             ListTile(
               leading: const Icon(Icons.volume_off_outlined),
-              title: const Text('Silenciar / Siguiendo'),
+              title: const Text('Silenciar'),
               onTap: () {
                 Navigator.pop(context);
                 _toggleFollow(true);
               },
             ),
-          ListTile(
-            leading: const Icon(Icons.delete_outline, color: Colors.red),
-            title: const Text('Eliminar', style: TextStyle(color: Colors.red)),
-            onTap: () => Navigator.pop(context),
-          ),
           const SizedBox(height: 16),
         ],
       ),
@@ -119,35 +112,13 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         final user = userSnap.data;
 
         return Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              user?.displayName ?? '',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-            ),
-            actions: [
-              // Message count badge
-              _BadgeIcon(icon: Icons.chat_bubble_outline, count: 14),
-              // Notification count badge
-              _BadgeIcon(icon: Icons.notifications_outlined, count: 14),
-              // More menu
-              StreamBuilder<bool>(
-                stream: _profileRepo.isFollowing(widget.userId),
-                builder: (context, followSnap) {
-                  return IconButton(
-                    icon: const Icon(Icons.more_vert),
-                    onPressed: () => _showOptionsMenu(context, followSnap.data ?? false),
-                  );
-                },
-              ),
-            ],
-          ),
+          backgroundColor: MykywaColors.white,
           body: user == null
-              ? const Center(child: CircularProgressIndicator(color: MykywaColors.primaryYellow))
+              ? const Center(
+                  child: CircularProgressIndicator(
+                      color: MykywaColors.primaryYellow))
               : NestedScrollView(
+                  physics: const BouncingScrollPhysics(),
                   headerSliverBuilder: (context, innerBoxIsScrolled) {
                     return [
                       SliverToBoxAdapter(
@@ -155,8 +126,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                       ),
                       SliverPersistentHeader(
                         pinned: true,
-                        delegate: ProfileTabBarDelegate(
-                          ProfileTabBar(controller: _tabController),
+                        delegate: _OtherProfileTabDelegate(
+                          tabController: _tabController,
                         ),
                       ),
                     ];
@@ -166,8 +137,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     children: [
                       _buildPublicacionesTab(user),
                       _buildProductosTab(),
-                      _buildGaleriaTab(),
-                      _buildInformacionTab(user),
+                      _buildInfoTab(user),
                     ],
                   ),
                 ),
@@ -177,14 +147,151 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   }
 
   Widget _buildProfileHeader(UserModel user) {
+    final topPadding = MediaQuery.of(context).padding.top;
+    final hasCover = user.coverURL != null && user.coverURL!.isNotEmpty;
+
     return Column(
       children: [
-        // Header with honeycomb + avatar
-        ProfileHeaderWidget(user: user),
+        // ── Yellow header bar ─────────────────────────────
+        Container(
+          padding: EdgeInsets.only(top: topPadding),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFF5C51B), Color(0xFFFFD54F)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 4, 8, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                Expanded(
+                  child: Text(
+                    user.displayName,
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                StreamBuilder<bool>(
+                  stream: _profileRepo.isFollowing(widget.userId),
+                  builder: (context, followSnap) {
+                    return IconButton(
+                      icon: const Icon(Icons.more_vert, color: Colors.white),
+                      onPressed: () =>
+                          _showOptionsMenu(context, followSnap.data ?? false),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
 
-        const SizedBox(height: 8),
+        // ── Cover image or wave background + avatar ──────
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            if (hasCover)
+              CachedNetworkImage(
+                imageUrl: user.coverURL!,
+                width: double.infinity,
+                height: 120,
+                fit: BoxFit.cover,
+                placeholder: (ctx, url) =>
+                    Container(height: 120, color: MykywaColors.lightGrey),
+                errorWidget: (ctx, url, err) => CustomPaint(
+                  size: const Size(double.infinity, 120),
+                  painter: _WavePainter(),
+                ),
+              )
+            else
+              CustomPaint(
+                size: const Size(double.infinity, 100),
+                painter: _WavePainter(),
+              ),
+            // Avatar
+            Positioned(
+              bottom: -40,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: CircleAvatar(
+                  radius: 46,
+                  backgroundColor: MykywaColors.lightGrey,
+                  backgroundImage: user.photoURL != null &&
+                          user.photoURL!.isNotEmpty
+                      ? CachedNetworkImageProvider(user.photoURL!)
+                      : null,
+                  child: user.photoURL == null || user.photoURL!.isEmpty
+                      ? const Icon(Icons.person,
+                          size: 46, color: MykywaColors.greyText)
+                      : null,
+                ),
+              ),
+            ),
+          ],
+        ),
 
-        // Stats row: Follow/Unfollow + Friends count + Send message
+        const SizedBox(height: 48),
+
+        // ── Name + activity ──────────────────────────────
+        Text(
+          user.displayName,
+          style: GoogleFonts.poppins(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: MykywaColors.darkText,
+          ),
+        ),
+        if (user.activityTitle.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              user.activityTitle,
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                color: MykywaColors.greyText,
+              ),
+            ),
+          ),
+        if (user.location.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on_outlined,
+                    size: 14, color: MykywaColors.greyText),
+                const SizedBox(width: 2),
+                Text(user.location,
+                    style: GoogleFonts.inter(
+                        fontSize: 12, color: MykywaColors.greyText)),
+              ],
+            ),
+          ),
+
+        const SizedBox(height: 16),
+
+        // ── Follow + Stats + Message row ──────────────────
         StreamBuilder<bool>(
           stream: _profileRepo.isFollowing(widget.userId),
           builder: (context, followSnap) {
@@ -193,28 +300,32 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               stream: _profileRepo.getFollowersCount(widget.userId),
               builder: (context, followersSnap) {
                 final followers = followersSnap.data ?? 0;
-                return ProfileStatsRow(
-                  items: [
-                    ProfileStatItem(
-                      icon: isFollowing ? Icons.thumb_up : Icons.person_add_outlined,
-                      value: '',
-                      label: isFollowing ? 'Seguido' : 'Agregar\nUsuario',
-                      onTap: _followLoading ? null : () => _toggleFollow(isFollowing),
-                    ),
-                    ProfileStatItem(
-                      icon: Icons.people_outline,
-                      value: formatCount(followers),
-                      label: 'Amigos',
-                    ),
-                    ProfileStatItem(
-                      icon: Icons.chat_outlined,
-                      value: '',
-                      label: 'Enviar\nMensaje',
-                      onTap: () {
-                        // TODO: navigate to chat
-                      },
-                    ),
-                  ],
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _ActionStat(
+                        icon: isFollowing
+                            ? Icons.thumb_up
+                            : Icons.person_add_outlined,
+                        label: isFollowing ? 'Seguido' : 'Seguir',
+                        isActive: isFollowing,
+                        onTap: _followLoading
+                            ? null
+                            : () => _toggleFollow(isFollowing),
+                      ),
+                      _StatColumn(
+                        count: _formatCount(followers),
+                        label: 'Amigos',
+                      ),
+                      _ActionStat(
+                        icon: Icons.chat_outlined,
+                        label: 'Mensaje',
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
                 );
               },
             );
@@ -226,14 +337,16 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── Tab content ────────────────────────────────────────────────
+  // ─── Tab content ────────────────────────────────────────────
 
   Widget _buildPublicacionesTab(UserModel user) {
     return StreamBuilder<List<PostModel>>(
       stream: _profileRepo.getUserPosts(widget.userId),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: MykywaColors.primaryYellow));
+          return const Center(
+              child: CircularProgressIndicator(
+                  color: MykywaColors.primaryYellow));
         }
         final posts = snap.data ?? [];
         if (posts.isEmpty) return _emptyTab('No hay publicaciones');
@@ -251,7 +364,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       stream: _profileRepo.getUserProducts(widget.userId),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: MykywaColors.primaryYellow));
+          return const Center(
+              child: CircularProgressIndicator(
+                  color: MykywaColors.primaryYellow));
         }
         final products = snap.data ?? [];
         if (products.isEmpty) return _emptyTab('No hay productos');
@@ -270,59 +385,36 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  Widget _buildGaleriaTab() {
-    return StreamBuilder<List<PostModel>>(
-      stream: _profileRepo.getUserPosts(widget.userId),
-      builder: (context, snap) {
-        final posts = (snap.data ?? [])
-            .where((p) => p.imageUrl != null && p.imageUrl!.isNotEmpty)
-            .toList();
-        if (posts.isEmpty) return _emptyTab('No hay fotos');
-        return GridView.builder(
-          padding: const EdgeInsets.all(4),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 2,
-            mainAxisSpacing: 2,
-          ),
-          itemCount: posts.length,
-          itemBuilder: (_, i) => CachedNetworkImage(
-            imageUrl: posts[i].imageUrl!,
-            fit: BoxFit.cover,
-            placeholder: (context, url) => Container(color: MykywaColors.lightGrey),
-            errorWidget: (context, err, trace) => Container(
-              color: MykywaColors.lightGrey,
-              child: const Icon(Icons.image, color: MykywaColors.greyText),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildInformacionTab(UserModel user) {
+  Widget _buildInfoTab(UserModel user) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (user.bio.isNotEmpty) ...[
-            Text(
-              'Acerca de',
-              style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
+            Text('Acerca de',
+                style: GoogleFonts.poppins(
+                    fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text(
-              user.bio,
-              style: GoogleFonts.inter(fontSize: 14, color: MykywaColors.darkText, height: 1.5),
-            ),
+            Text(user.bio,
+                style: GoogleFonts.inter(
+                    fontSize: 14,
+                    color: MykywaColors.darkText,
+                    height: 1.5)),
             const SizedBox(height: 16),
           ],
-          _InfoRow(icon: Icons.email_outlined, label: 'Email', value: user.email),
+          _InfoRow(
+              icon: Icons.email_outlined, label: 'Email', value: user.email),
           if (user.activityTitle.isNotEmpty)
-            _InfoRow(icon: Icons.work_outline, label: 'Actividad', value: user.activityTitle),
+            _InfoRow(
+                icon: Icons.work_outline,
+                label: 'Actividad',
+                value: user.activityTitle),
           if (user.location.isNotEmpty)
-            _InfoRow(icon: Icons.location_on_outlined, label: 'Ubicación', value: user.location),
+            _InfoRow(
+                icon: Icons.location_on_outlined,
+                label: 'Ubicación',
+                value: user.location),
           _InfoRow(
             icon: Icons.calendar_today_outlined,
             label: 'Miembro desde',
@@ -342,29 +434,165 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         children: [
           Icon(Icons.inbox_outlined, size: 48, color: MykywaColors.greyText),
           const SizedBox(height: 8),
-          Text(message, style: GoogleFonts.inter(color: MykywaColors.greyText)),
+          Text(message,
+              style: GoogleFonts.inter(color: MykywaColors.greyText)),
         ],
       ),
     );
   }
+
+  String _formatCount(int n) {
+    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return n.toString();
+  }
 }
 
-// ─── Helper widgets ──────────────────────────────────────────────
+// ─── Wave Background Painter ────────────────────────────────
 
-class _BadgeIcon extends StatelessWidget {
-  final IconData icon;
-  final int count;
+class _WavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFF5C51B), Color(0xFFFFD54F)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
-  const _BadgeIcon({required this.icon, required this.count});
+    final path = Path();
+    path.lineTo(0, size.height * 0.55);
+    path.quadraticBezierTo(
+      size.width * 0.25, size.height * 0.85,
+      size.width * 0.5, size.height * 0.65,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.75, size.height * 0.45,
+      size.width, size.height * 0.7,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ─── Tab Delegate ───────────────────────────────────────────
+
+class _OtherProfileTabDelegate extends SliverPersistentHeaderDelegate {
+  final TabController tabController;
+
+  _OtherProfileTabDelegate({required this.tabController});
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: MykywaColors.white,
+      alignment: Alignment.center,
+      child: TabBar(
+        controller: tabController,
+        isScrollable: true,
+        tabAlignment: TabAlignment.center,
+        indicatorColor: MykywaColors.primaryYellow,
+        indicatorWeight: 3,
+        labelColor: MykywaColors.primaryYellow,
+        unselectedLabelColor: MykywaColors.greyText,
+        labelStyle:
+            GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+        unselectedLabelStyle:
+            GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
+        tabs: const [
+          Tab(text: 'Publicaciones'),
+          Tab(text: 'Productos'),
+          Tab(text: 'Información'),
+        ],
+      ),
+    );
+  }
+
+  @override
+  double get maxExtent => 48;
+  @override
+  double get minExtent => 48;
+  @override
+  bool shouldRebuild(covariant _OtherProfileTabDelegate oldDelegate) => true;
+}
+
+// ─── Helper widgets ─────────────────────────────────────────
+
+class _StatColumn extends StatelessWidget {
+  final String count;
+  final String label;
+
+  const _StatColumn({required this.count, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Badge(
-        label: Text('$count', style: const TextStyle(fontSize: 9)),
-        backgroundColor: MykywaColors.primaryYellow,
-        child: IconButton(icon: Icon(icon), onPressed: () {}),
+    return Column(
+      children: [
+        Text(
+          count,
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: MykywaColors.darkText,
+          ),
+        ),
+        Text(label,
+            style:
+                GoogleFonts.inter(fontSize: 12, color: MykywaColors.greyText)),
+      ],
+    );
+  }
+}
+
+class _ActionStat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isActive;
+  final VoidCallback? onTap;
+
+  const _ActionStat({
+    required this.icon,
+    required this.label,
+    this.isActive = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? MykywaColors.primaryYellow
+                  : MykywaColors.lightYellow,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              size: 22,
+              color: isActive ? Colors.white : MykywaColors.primaryYellow,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              color: MykywaColors.greyText,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
@@ -375,7 +603,8 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow(
+      {required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -386,10 +615,12 @@ class _InfoRow extends StatelessWidget {
           Icon(icon, size: 18, color: MykywaColors.primaryYellow),
           const SizedBox(width: 10),
           Text('$label: ',
-              style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13)),
+              style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w600, fontSize: 13)),
           Expanded(
             child: Text(value,
-                style: GoogleFonts.inter(fontSize: 13, color: MykywaColors.greyText)),
+                style: GoogleFonts.inter(
+                    fontSize: 13, color: MykywaColors.greyText)),
           ),
         ],
       ),
@@ -425,10 +656,12 @@ class _ProductCard extends StatelessWidget {
               imageUrl: product.imageUrl,
               width: double.infinity,
               fit: BoxFit.cover,
-              placeholder: (context, url) => Container(color: MykywaColors.lightGrey),
+              placeholder: (context, url) =>
+                  Container(color: MykywaColors.lightGrey),
               errorWidget: (context, err, trace) => Container(
                 color: MykywaColors.lightGrey,
-                child: const Icon(Icons.inventory_2, color: MykywaColors.greyText),
+                child: const Icon(Icons.inventory_2,
+                    color: MykywaColors.greyText),
               ),
             ),
           ),
@@ -437,12 +670,11 @@ class _ProductCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  product.name,
-                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(product.name,
+                    style: GoogleFonts.poppins(
+                        fontSize: 13, fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
                 Text(
                   '\$${product.price.toStringAsFixed(0)}',
                   style: GoogleFonts.inter(
