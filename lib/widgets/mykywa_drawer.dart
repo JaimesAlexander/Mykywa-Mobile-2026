@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:mykywa_mobile/models/user_model.dart';
 import 'package:mykywa_mobile/repositories/profile_repository.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
+import 'package:mykywa_mobile/services/seed_service.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 
 /// Full-screen drawer menu matching Menú – 2.png mockup.
@@ -375,6 +376,15 @@ class MykywaDrawer extends StatelessWidget {
           onTap: () => Navigator.pop(context),
         ),
         _DrawerMenuItem(
+          icon: Icons.grass_outlined,
+          iconColor: MykywaColors.accentGreen,
+          label: 'Seed Demo Data',
+          onTap: () {
+            Navigator.pop(context);
+            _runSeed(context);
+          },
+        ),
+        _DrawerMenuItem(
           icon: Icons.logout,
           iconColor: Colors.red.shade400,
           label: 'Cerrar sesión',
@@ -386,6 +396,29 @@ class MykywaDrawer extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  void _runSeed(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Seeding demo data...')),
+    );
+    try {
+      await SeedService().seedDemoData();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Data Seeded Successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Seed failed: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Widget _buildSignedOutState(BuildContext context) {

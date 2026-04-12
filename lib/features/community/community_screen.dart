@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mykywa_mobile/models/post_model.dart';
 import 'package:mykywa_mobile/repositories/post_repository.dart';
+import 'package:mykywa_mobile/services/user_cache_service.dart';
 import 'package:mykywa_mobile/features/community/post_card.dart';
 import 'package:mykywa_mobile/features/community/create_post_screen.dart';
-import 'package:mykywa_mobile/features/notifications/notifications_screen.dart' as mykywa_notifications;
+import 'package:mykywa_mobile/features/community/comment_sheet.dart';
+import 'package:mykywa_mobile/features/community/post_detail_screen.dart';
+import 'package:mykywa_mobile/features/notifications/notifications_screen.dart'
+    as mykywa_notifications;
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:mykywa_mobile/widgets/hex_avatar.dart';
 
@@ -17,6 +21,7 @@ class CommunityScreen extends StatefulWidget {
 
 class _CommunityScreenState extends State<CommunityScreen> {
   Key _streamKey = UniqueKey();
+  final _userCache = UserCacheService();
 
   void _retry() => setState(() => _streamKey = UniqueKey());
 
@@ -26,15 +31,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
       backgroundColor: MykywaColors.white,
       body: Column(
         children: [
-          // ── Custom gradient header (replaces AppBar) ────────
           _MuroHeader(),
 
-          // ── "What are you thinking?" input ─────────────────
+          // "What are you thinking?" input
           Material(
             color: MykywaColors.white,
             elevation: 0.5,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
                   const HexAvatar(size: 38),
@@ -72,7 +77,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             ),
           ),
 
-          // ── Posts Feed ──────────────────────────────────────
+          // Posts Feed
           Expanded(
             child: StreamBuilder<List<PostModel>>(
               key: _streamKey,
@@ -88,77 +93,39 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 }
                 if (snapshot.hasError) {
                   debugPrint('CommunityScreen error: ${snapshot.error}');
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.cloud_off_outlined,
-                              size: 56, color: Colors.grey.shade400),
-                          const SizedBox(height: 16),
-                          Text(
-                            'No se pudo cargar el feed',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: MykywaColors.greyText,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Intenta de nuevo más tarde',
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              color: MykywaColors.greyText,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            onPressed: _retry,
-                            icon: const Icon(Icons.refresh, size: 18),
-                            label: const Text('Reintentar'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
+                  return _buildErrorState();
                 }
 
                 final posts = snapshot.data ?? [];
-                if (posts.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.article_outlined,
-                            size: 64, color: Colors.grey.shade400),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No hay publicaciones aún',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: MykywaColors.greyText,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '¡Sé el primero en compartir algo!',
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            color: MykywaColors.greyText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
+                if (posts.isEmpty) return _buildEmptyState();
 
-                return ListView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: posts.length,
-                  itemBuilder: (context, index) => PostCard(post: posts[index]),
+                // Batch-fetch authors for all visible posts
+                final authorIds =
+                    posts.map((p) => p.authorId).toSet().toList();
+                return FutureBuilder(
+                  future: _userCache.fetchUsers(authorIds),
+                  builder: (context, _) {
+                    return ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: posts.length,
+                      itemBuilder: (context, index) {
+                        final post = posts[index];
+                        final author = _userCache.get(post.authorId);
+                        return PostCard(
+                          post: post,
+                          author: author,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  PostDetailScreen(post: post, author: author),
+                            ),
+                          ),
+                          onCommentTap: () => _openComments(post),
+                        );
+                      },
+                    );
+                  },
                 );
               },
             ),
@@ -176,10 +143,81 @@ class _CommunityScreenState extends State<CommunityScreen> {
       ),
     );
   }
+
+  void _openComments(PostModel post) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => CommentSheet(post: post),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_outlined,
+                size: 56, color: Colors.grey.shade400),
+            const SizedBox(height: 16),
+            Text(
+              'No se pudo cargar el feed',
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: MykywaColors.greyText,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Intenta de nuevo más tarde',
+              style:
+                  GoogleFonts.inter(fontSize: 13, color: MykywaColors.greyText),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _retry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.article_outlined, size: 64, color: Colors.grey.shade400),
+          const SizedBox(height: 16),
+          Text(
+            'No hay publicaciones aún',
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: MykywaColors.greyText,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '¡Sé el primero en compartir algo!',
+            style:
+                GoogleFonts.inter(fontSize: 13, color: MykywaColors.greyText),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// Custom floating gradient header matching Muro – 1.png mockup.
-/// Rounded bottom corners, yellow gradient, "Agromapp" + badge icons.
+// ── Header ────────────────────────────────────────────────────
+
 class _MuroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -216,13 +254,13 @@ class _MuroHeader extends StatelessWidget {
             const Spacer(),
             _HeaderBadgeIcon(
               icon: Icons.chat_bubble_outline,
-              count: 14,
+              count: 0,
               onPressed: () {},
             ),
             const SizedBox(width: 4),
             _HeaderBadgeIcon(
               icon: Icons.notifications_outlined,
-              count: 14,
+              count: 0,
               onPressed: () {
                 Navigator.push(
                   context,
@@ -239,7 +277,6 @@ class _MuroHeader extends StatelessWidget {
   }
 }
 
-/// AppBar badge icon with yellow notification count badge.
 class _HeaderBadgeIcon extends StatelessWidget {
   final IconData icon;
   final int count;

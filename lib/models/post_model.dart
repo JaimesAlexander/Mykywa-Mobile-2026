@@ -9,10 +9,14 @@ class PostModel {
   final String authorId;
   final String content;
   final String? imageUrl;
-  final String? videoUrl; // Added for video posts
+  final String? videoUrl;
   final String? topicId;
+  final List<String> hashtags;
   final int likes;
-  
+  final int commentCount;
+  final int shareCount;
+  final String? sharedPostId;
+
   @JsonKey(fromJson: _timestampFromJson, toJson: _timestampToJson)
   final DateTime createdAt;
 
@@ -23,11 +27,16 @@ class PostModel {
     this.imageUrl,
     this.videoUrl,
     this.topicId,
+    this.hashtags = const [],
     this.likes = 0,
+    this.commentCount = 0,
+    this.shareCount = 0,
+    this.sharedPostId,
     required this.createdAt,
   });
 
-  factory PostModel.fromJson(Map<String, dynamic> json) => _$PostModelFromJson(json);
+  factory PostModel.fromJson(Map<String, dynamic> json) =>
+      _$PostModelFromJson(json);
   Map<String, dynamic> toJson() => _$PostModelToJson(this);
 
   static DateTime _timestampFromJson(dynamic timestamp) {

@@ -12,16 +12,16 @@ class PostRepository {
             toFirestore: (post, _) => post.toJson()..remove('id'),
           );
 
-  // Get all posts (Global Feed)
+  // ── Feeds ──────────────────────────────────────────────────
+
   Stream<List<PostModel>> getGlobalFeed() {
     return _posts
         .orderBy('createdAt', descending: true)
-        .limit(20)
+        .limit(50)
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
 
-  // Get posts for a specific topic
   Stream<List<PostModel>> getTopicFeed(String topicId) {
     return _posts
         .where('topicId', isEqualTo: topicId)
@@ -30,26 +30,110 @@ class PostRepository {
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
 
-  // Add a new post
+  // ── Create ─────────────────────────────────────────────────
+
   Future<void> addPost(PostModel post) async {
-    if (AuthService().currentUser == null) throw Exception("Unauthorized");
+    if (AuthService().currentUser == null) throw Exception('Unauthorized');
     await _posts.add(post);
   }
 
-  // Like a post (Transaction)
-  Future<void> likePost(String postId) async {
+  // ── Likes (subcollection pattern) ──────────────────────────
+
+  /// Toggle like: if already liked, unlike. If not liked, like.
+  Future<void> toggleLike(String postId) async {
     final user = AuthService().currentUser;
     if (user == null) return;
 
-    final postRef = _posts.doc(postId);
-    
-    await _firestore.runTransaction((transaction) async {
-      final snapshot = await transaction.get(postRef);
-      if (!snapshot.exists) return;
+    final likeRef = _firestore
+        .collection('posts')
+        .doc(postId)
+        .collection('likes')
+        .doc(user.uid);
 
-      // Simplistic like increment (In prod, keep a subcollection of 'likes' to prevent double liking)
-      final newLikes = (snapshot.data()!.likes) + 1;
-      transaction.update(postRef, {'likes': newLikes});
+    final postRef = _firestore.collection('posts').doc(postId);
+
+    await _firestore.runTransaction((tx) async {
+      final likeSnap = await tx.get(likeRef);
+      final postSnap = await tx.get(postRef);
+      if (!postSnap.exists) return;
+
+      final currentLikes = (postSnap.data()?['likes'] as int?) ?? 0;
+
+      if (likeSnap.exists) {
+        // Unlike
+        tx.delete(likeRef);
+        tx.update(postRef, {'likes': (currentLikes - 1).clamp(0, 999999)});
+      } else {
+        // Like
+        tx.set(likeRef, {'createdAt': FieldValue.serverTimestamp()});
+        tx.update(postRef, {'likes': currentLikes + 1});
+      }
     });
+  }
+
+  /// Stream whether current user has liked a post.
+  Stream<bool> hasLiked(String postId) {
+    final user = AuthService().currentUser;
+    if (user == null) return Stream.value(false);
+
+    return _firestore
+        .collection('posts')
+        .doc(postId)
+        .collection('likes')
+        .doc(user.uid)
+        .snapshots()
+        .map((snap) => snap.exists);
+  }
+
+  // ── Comments ───────────────────────────────────────────────
+
+  /// Increment comment count atomically.
+  Future<void> incrementCommentCount(String postId) async {
+    await _firestore
+        .collection('posts')
+        .doc(postId)
+        .update({'commentCount': FieldValue.increment(1)});
+  }
+
+  // ── Share / Repost ─────────────────────────────────────────
+
+  /// Create a repost and increment the original post's shareCount.
+  Future<void> sharePost(String originalPostId, String content) async {
+    final user = AuthService().currentUser;
+    if (user == null) throw Exception('Unauthorized');
+
+    final repost = PostModel(
+      id: '',
+      authorId: user.uid,
+      content: content,
+      sharedPostId: originalPostId,
+      createdAt: DateTime.now(),
+    );
+
+    final batch = _firestore.batch();
+
+    // Create repost
+    final newDocRef = _posts.doc();
+    batch.set(newDocRef, repost);
+
+    // Increment original share count
+    final originalRef = _firestore.collection('posts').doc(originalPostId);
+    batch.update(originalRef, {'shareCount': FieldValue.increment(1)});
+
+    await batch.commit();
+  }
+
+  // ── Single post ────────────────────────────────────────────
+
+  Stream<PostModel?> getPost(String postId) {
+    return _posts.doc(postId).snapshots().map((snap) => snap.data());
+  }
+
+  // ── Delete ─────────────────────────────────────────────────
+
+  Future<void> deletePost(String postId) async {
+    final user = AuthService().currentUser;
+    if (user == null) throw Exception('Unauthorized');
+    await _posts.doc(postId).delete();
   }
 }
