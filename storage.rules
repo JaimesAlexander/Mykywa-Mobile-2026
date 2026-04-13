@@ -29,8 +29,8 @@ service firebase.storage {
       allow write: if isAuthenticated() && request.auth.uid == userId && isImageFile() && isUnder5MB();
     }
 
-    // Post media (images and videos)
-    match /posts/{postId}/{fileName} {
+    // Post media (images and videos) — flat path: posts/filename.jpg
+    match /posts/{fileName} {
       allow read: if true;
       allow write: if isAuthenticated() && (isImageFile() && isUnder5MB() || isVideoFile() && isUnder50MB());
     }
