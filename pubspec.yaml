@@ -49,6 +49,12 @@ dependencies:
   cached_network_image: ^3.4.1
   shimmer: ^3.0.0
   shared_preferences: ^2.3.4
+  emoji_picker_flutter: ^4.4.0
+  record: ^6.2.0
+  audioplayers: ^6.6.0
+  url_launcher: ^6.3.2
+  share_plus: 10.1.0
+  file_picker: 8.1.0
 
 dev_dependencies:
   flutter_test:

@@ -85,6 +85,66 @@ class PostRepository {
         .map((snap) => snap.exists);
   }
 
+  // ── Reactions (subcollection pattern) ──────────────────────
+
+  /// Available reaction types.
+  static const reactionTypes = ['fire', 'heart', 'thumbsUp', 'laughing'];
+
+  /// Toggle a specific reaction type on a post.
+  Future<void> toggleReaction(String postId, String reactionType) async {
+    final user = AuthService().currentUser;
+    if (user == null) return;
+
+    final reactionRef = _firestore
+        .collection('posts')
+        .doc(postId)
+        .collection('reactions')
+        .doc('${user.uid}_$reactionType');
+
+    final postRef = _firestore.collection('posts').doc(postId);
+
+    await _firestore.runTransaction((tx) async {
+      final reactionSnap = await tx.get(reactionRef);
+      final postSnap = await tx.get(postRef);
+      if (!postSnap.exists) return;
+
+      final reactions =
+          Map<String, dynamic>.from(postSnap.data()?['reactions'] ?? {});
+      final current = (reactions[reactionType] as int?) ?? 0;
+
+      if (reactionSnap.exists) {
+        tx.delete(reactionRef);
+        reactions[reactionType] = (current - 1).clamp(0, 999999);
+      } else {
+        tx.set(reactionRef, {
+          'type': reactionType,
+          'userId': user.uid,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        reactions[reactionType] = current + 1;
+      }
+      tx.update(postRef, {'reactions': reactions});
+    });
+  }
+
+  /// Stream whether current user has a specific reaction on a post.
+  Stream<String?> activeReaction(String postId) {
+    final user = AuthService().currentUser;
+    if (user == null) return Stream.value(null);
+
+    return _firestore
+        .collection('posts')
+        .doc(postId)
+        .collection('reactions')
+        .where('userId', isEqualTo: user.uid)
+        .limit(1)
+        .snapshots()
+        .map((snap) {
+      if (snap.docs.isEmpty) return null;
+      return snap.docs.first.data()['type'] as String?;
+    });
+  }
+
   // ── Comments ───────────────────────────────────────────────
 
   /// Increment comment count atomically.

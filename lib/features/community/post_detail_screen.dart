@@ -8,6 +8,8 @@ import 'package:mykywa_mobile/repositories/post_repository.dart';
 import 'package:mykywa_mobile/repositories/comment_repository.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
 import 'package:mykywa_mobile/services/user_cache_service.dart';
+import 'package:mykywa_mobile/features/community/post_card.dart';
+import 'package:mykywa_mobile/features/community/reaction_tray.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -184,12 +186,25 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         ),
                       ],
 
+                      // Audio
+                      if (post.audioUrl != null) ...[
+                        const SizedBox(height: 12),
+                        AudioPlayerBlock(url: post.audioUrl!),
+                      ],
+
+                      // PDF
+                      if (post.pdfUrl != null) ...[
+                        const SizedBox(height: 12),
+                        PdfBlock(url: post.pdfUrl!, name: post.pdfName),
+                      ],
+
                       // Stats row
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          _LikeButton(
-                              postId: post.id, count: post.likes),
+                          ReactionButton(
+                              postId: post.id,
+                              reactions: post.reactions),
                           const SizedBox(width: 24),
                           Icon(Icons.chat_bubble_outline,
                               size: 18, color: MykywaColors.greyText),
@@ -335,48 +350,6 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ── Like Button ──────────────────────────────────────────────
-
-class _LikeButton extends StatelessWidget {
-  final String postId;
-  final int count;
-
-  const _LikeButton({required this.postId, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<bool>(
-      stream: PostRepository().hasLiked(postId),
-      builder: (context, snap) {
-        final liked = snap.data ?? false;
-        return GestureDetector(
-          onTap: () => PostRepository().toggleLike(postId),
-          child: Row(
-            children: [
-              Icon(
-                liked ? Icons.thumb_up : Icons.thumb_up_outlined,
-                size: 18,
-                color:
-                    liked ? MykywaColors.primaryYellow : MykywaColors.greyText,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                count > 0 ? '$count' : '',
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  color: liked
-                      ? MykywaColors.primaryYellow
-                      : MykywaColors.greyText,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

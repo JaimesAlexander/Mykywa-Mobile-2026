@@ -12,6 +12,9 @@ PostModel _$PostModelFromJson(Map<String, dynamic> json) => PostModel(
   content: json['content'] as String,
   imageUrl: json['imageUrl'] as String?,
   videoUrl: json['videoUrl'] as String?,
+  audioUrl: json['audioUrl'] as String?,
+  pdfUrl: json['pdfUrl'] as String?,
+  pdfName: json['pdfName'] as String?,
   topicId: json['topicId'] as String?,
   hashtags:
       (json['hashtags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
@@ -20,6 +23,7 @@ PostModel _$PostModelFromJson(Map<String, dynamic> json) => PostModel(
   commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
   shareCount: (json['shareCount'] as num?)?.toInt() ?? 0,
   sharedPostId: json['sharedPostId'] as String?,
+  reactions: PostModel._reactionsFromJson(json['reactions']),
   createdAt: PostModel._timestampFromJson(json['createdAt']),
 );
 
@@ -29,11 +33,15 @@ Map<String, dynamic> _$PostModelToJson(PostModel instance) => <String, dynamic>{
   'content': instance.content,
   'imageUrl': instance.imageUrl,
   'videoUrl': instance.videoUrl,
+  'audioUrl': instance.audioUrl,
+  'pdfUrl': instance.pdfUrl,
+  'pdfName': instance.pdfName,
   'topicId': instance.topicId,
   'hashtags': instance.hashtags,
   'likes': instance.likes,
   'commentCount': instance.commentCount,
   'shareCount': instance.shareCount,
   'sharedPostId': instance.sharedPostId,
+  'reactions': PostModel._reactionsToJson(instance.reactions),
   'createdAt': PostModel._timestampToJson(instance.createdAt),
 };

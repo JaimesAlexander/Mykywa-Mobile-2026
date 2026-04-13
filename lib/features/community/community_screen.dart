@@ -7,6 +7,7 @@ import 'package:mykywa_mobile/features/community/post_card.dart';
 import 'package:mykywa_mobile/features/community/create_post_screen.dart';
 import 'package:mykywa_mobile/features/community/comment_sheet.dart';
 import 'package:mykywa_mobile/features/community/post_detail_screen.dart';
+import 'package:mykywa_mobile/services/auth_service.dart';
 import 'package:mykywa_mobile/features/notifications/notifications_screen.dart'
     as mykywa_notifications;
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
@@ -111,6 +112,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       itemBuilder: (context, index) {
                         final post = posts[index];
                         final author = _userCache.get(post.authorId);
+                        final isOwner = post.authorId ==
+                            AuthService().currentUser?.uid;
                         return PostCard(
                           post: post,
                           author: author,
@@ -122,6 +125,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             ),
                           ),
                           onCommentTap: () => _openComments(post),
+                          onDelete: isOwner
+                              ? () => _confirmDelete(post)
+                              : null,
                         );
                       },
                     );
@@ -140,6 +146,51 @@ class _CommunityScreenState extends State<CommunityScreen> {
         backgroundColor: MykywaColors.primaryYellow,
         elevation: 4,
         child: const Icon(Icons.add, color: Colors.white, size: 28),
+      ),
+    );
+  }
+
+  void _confirmDelete(PostModel post) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Eliminar publicación',
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+        content: const Text('¿Estás seguro? Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancelar',
+                style: TextStyle(color: MykywaColors.greyText)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                await PostRepository().deletePost(post.id);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Publicación eliminada'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                        content: Text('Error: $e'),
+                        backgroundColor: Colors.red),
+                  );
+                }
+              }
+            },
+            child: Text('Eliminar',
+                style: TextStyle(color: Colors.red.shade400)),
+          ),
+        ],
       ),
     );
   }
