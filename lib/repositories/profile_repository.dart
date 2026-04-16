@@ -51,6 +51,22 @@ class ProfileRepository {
         .map((s) => s.docs.map((d) => d.data()).toList());
   }
 
+  // Post count stream
+  Stream<int> getUserPostCount(String uid) {
+    return _posts
+        .where('authorId', isEqualTo: uid)
+        .snapshots()
+        .map((s) => s.docs.length);
+  }
+
+  // Product count stream
+  Stream<int> getUserProductCount(String uid) {
+    return _products
+        .where('sellerId', isEqualTo: uid)
+        .snapshots()
+        .map((s) => s.docs.length);
+  }
+
   // Followers count stream
   Stream<int> getFollowersCount(String uid) {
     return _firestore
