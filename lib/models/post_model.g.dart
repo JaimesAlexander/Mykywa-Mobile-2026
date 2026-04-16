@@ -16,6 +16,7 @@ PostModel _$PostModelFromJson(Map<String, dynamic> json) => PostModel(
   pdfUrl: json['pdfUrl'] as String?,
   pdfName: json['pdfName'] as String?,
   topicId: json['topicId'] as String?,
+  cropId: json['cropId'] as String?,
   hashtags:
       (json['hashtags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -37,6 +38,7 @@ Map<String, dynamic> _$PostModelToJson(PostModel instance) => <String, dynamic>{
   'pdfUrl': instance.pdfUrl,
   'pdfName': instance.pdfName,
   'topicId': instance.topicId,
+  'cropId': instance.cropId,
   'hashtags': instance.hashtags,
   'likes': instance.likes,
   'commentCount': instance.commentCount,

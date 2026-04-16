@@ -5,7 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:mykywa_mobile/models/crop_model.dart';
 import 'package:mykywa_mobile/repositories/crop_repository.dart';
 import 'package:mykywa_mobile/theme/mykywa_theme.dart';
-import 'package:mykywa_mobile/features/crops/crop_detail_screen.dart';
+import 'package:mykywa_mobile/features/crops/crop_hub_screen.dart';
 import 'package:mykywa_mobile/features/crops/add_crop_screen.dart';
 import 'package:mykywa_mobile/services/auth_service.dart';
 
@@ -162,7 +162,7 @@ class _CropScreenState extends State<CropScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) =>
-                                    CropDetailScreen(crop: filteredCrops[index]),
+                                    CropHubScreen(crop: filteredCrops[index]),
                               ),
                             ),
                           ),

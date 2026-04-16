@@ -14,6 +14,7 @@ class PostModel {
   final String? pdfUrl;
   final String? pdfName;
   final String? topicId;
+  final String? cropId;
   final List<String> hashtags;
   final int likes;
   final int commentCount;
@@ -37,6 +38,7 @@ class PostModel {
     this.pdfUrl,
     this.pdfName,
     this.topicId,
+    this.cropId,
     this.hashtags = const [],
     this.likes = 0,
     this.commentCount = 0,

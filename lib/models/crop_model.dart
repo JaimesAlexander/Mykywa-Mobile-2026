@@ -34,6 +34,11 @@ class CropModel {
   final String machinery;
   final String certifications;
 
+  // Hub stats
+  final String? heroImageUrl;
+  final int followers;
+  final int likesCount;
+
   @JsonKey(fromJson: _timestampFromJson, toJson: _timestampToJson)
   final DateTime? createdAt;
 
@@ -64,6 +69,9 @@ class CropModel {
     this.greenhouses = '',
     this.machinery = '',
     this.certifications = '',
+    this.heroImageUrl,
+    this.followers = 0,
+    this.likesCount = 0,
     this.createdAt,
     this.createdBy,
   });

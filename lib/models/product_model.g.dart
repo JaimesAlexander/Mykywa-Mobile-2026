@@ -16,6 +16,7 @@ ProductModel _$ProductModelFromJson(Map<String, dynamic> json) => ProductModel(
   type:
       $enumDecodeNullable(_$ProductTypeEnumMap, json['type']) ??
       ProductType.product,
+  cropId: json['cropId'] as String?,
   createdAt: DateTime.parse(json['createdAt'] as String),
 );
 
@@ -28,6 +29,7 @@ Map<String, dynamic> _$ProductModelToJson(ProductModel instance) =>
       'price': instance.price,
       'imageUrl': instance.imageUrl,
       'type': _$ProductTypeEnumMap[instance.type]!,
+      'cropId': instance.cropId,
       'createdAt': instance.createdAt.toIso8601String(),
     };
 

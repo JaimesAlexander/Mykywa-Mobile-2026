@@ -16,6 +16,7 @@ class ProductModel {
   final double price;
   final String imageUrl;
   final ProductType type; // 'product' or 'service'
+  final String? cropId;
   final DateTime createdAt;
 
   ProductModel({
@@ -26,6 +27,7 @@ class ProductModel {
     required this.price,
     required this.imageUrl,
     this.type = ProductType.product,
+    this.cropId,
     required this.createdAt,
   });
 

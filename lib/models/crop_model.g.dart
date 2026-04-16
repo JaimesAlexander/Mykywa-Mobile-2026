@@ -35,6 +35,9 @@ CropModel _$CropModelFromJson(Map<String, dynamic> json) => CropModel(
   greenhouses: json['greenhouses'] as String? ?? '',
   machinery: json['machinery'] as String? ?? '',
   certifications: json['certifications'] as String? ?? '',
+  heroImageUrl: json['heroImageUrl'] as String?,
+  followers: (json['followers'] as num?)?.toInt() ?? 0,
+  likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
   createdAt: CropModel._timestampFromJson(json['createdAt']),
   createdBy: json['createdBy'] as String?,
 );
@@ -64,6 +67,9 @@ Map<String, dynamic> _$CropModelToJson(CropModel instance) => <String, dynamic>{
   'greenhouses': instance.greenhouses,
   'machinery': instance.machinery,
   'certifications': instance.certifications,
+  'heroImageUrl': instance.heroImageUrl,
+  'followers': instance.followers,
+  'likesCount': instance.likesCount,
   'createdAt': CropModel._timestampToJson(instance.createdAt),
   'createdBy': instance.createdBy,
 };
